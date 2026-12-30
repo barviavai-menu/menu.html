@@ -193,20 +193,6 @@
       margin-top: 8px;
       background: rgba(255,255,255,0.95);
     }
-    .qr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 12px;
-    }
-    .qr-card {
-      background: #fff;
-      border: 1px solid var(--bordo);
-      border-radius: 16px;
-      padding: 12px;
-      text-align: center;
-      box-shadow: 0 8px 20px rgba(43,24,14,0.06);
-    }
-    .qr-card img { width: 124px; height: 124px; object-fit: contain; margin: 8px auto; display: block; }
     .bar {
       position: fixed;
       left: 12px;
@@ -242,7 +228,6 @@
     .send:disabled { opacity: .6; cursor: wait; }
     .empty { text-align: center; padding: 28px 16px; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; opacity: .75; }
     .hidden { display: none !important; }
- #btnTabQr { display: none !important; }
   </style>
 </head>
 <body>
@@ -268,10 +253,6 @@
     <textarea id="notes" rows="2" placeholder="Es. poco ghiaccio, senza limone..."></textarea>
   </main>
 
-  <main id="viewQr" class="hidden">
-    <div id="qrBox" class="qr-grid"></div>
-  </main>
-
   <div class="bar">
     <div>
       <div id="sumCount" style="font-size:12px;color:var(--oro-bright);font-weight:700;">0 articoli</div>
@@ -282,7 +263,6 @@
 
   <script>
     const DB_ORDERS_URL = 'https://bar-via-vai-comande-default-rtdb.europe-west1.firebasedatabase.app/bar_via_vai/orders.json';
-    const MENU_URL = 'https://barviavai-menu.github.io/menu.html/';
     const ROOMS = [
       { name: 'SALA TV', tables: ['1', '2', '3', '4'] },
       { name: 'SALA BIANCA', tables: ['5', '6', '7', '8'] },
@@ -485,36 +465,9 @@
       document.getElementById('sumTotal').textContent = euro(total);
     }
 
-    function renderQr() {
-      const targets = [
-        ...ROOMS.flatMap((r) => r.tables.map((t) => ({ sala: r.name, label: `Tavolo ${t}`, val: t }))),
-        { sala: 'BANCONE', label: 'Bancone', val: 'bancone' }
-      ];
-      document.getElementById('qrBox').innerHTML = targets.map((x) => {
-        const url = `${MENU_URL}?tavolo=${encodeURIComponent(x.val)}`;
-        const src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
-        return `
-          <div class="qr-card">
-            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--oro);">${x.sala}</div>
-            <img src="${src}" alt="QR ${x.label}" />
-            <div style="font-weight:800;color:var(--campari);">${x.label}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
     document.getElementById('btnTabMenu').onclick = () => {
       document.getElementById('viewMenu').classList.remove('hidden');
-      document.getElementById('viewQr').classList.add('hidden');
       document.getElementById('btnTabMenu').classList.add('active');
-      document.getElementById('btnTabQr').classList.remove('active');
-    };
-    document.getElementById('btnTabQr').onclick = () => {
-      document.getElementById('viewMenu').classList.add('hidden');
-      document.getElementById('viewQr').classList.remove('hidden');
-      document.getElementById('btnTabQr').classList.add('active');
-      document.getElementById('btnTabMenu').classList.remove('active');
-      renderQr();
     };
 
     window.chg = (id, d) => {
