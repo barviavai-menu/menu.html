@@ -1,599 +1,1235 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BAR VIA VAI — Menu Digitale</title>
-  <style>
-    :root {
-      --bg:#f4efe6;
-      --card:#ffffff;
-      --ink:#241710;
-      --muted:#6d5e53;
-      --espresso:#2c1810;
-      --espresso-2:#3d2217;
-      --gold:#d99b26;
-      --gold-soft:#fdf3dc;
-      --border:#e8dfd1;
-      --wa:#15803d;
-    }
-    * { box-sizing:border-box; }
-    body {
-      margin:0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:var(--bg);
-      color:var(--ink);
-    }
-
-    header {
-      position:sticky; top:0; z-index:20;
-      background:linear-gradient(180deg, var(--espresso) 0%, var(--espresso-2) 100%);
-      color:#fff;
-      padding:14px 16px 20px;
-      border-bottom:1px solid rgba(255,255,255,.08);
-    }
-    .header-inner { max-width:800px; margin:0 auto; }
-    .header-top {
-      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-    }
-    .table-pill {
-      display:inline-flex; align-items:center; gap:8px;
-      background:rgba(255,255,255,.08);
-      border:1px solid rgba(255,255,255,.18);
-      color:#fff; padding:8px 13px; border-radius:999px;
-      font-size:13px; font-weight:700; cursor:pointer;
-    }
-    .table-dot { width:8px; height:8px; border-radius:50%; background:var(--gold); }
-    .staff-link {
-      display:inline-flex; align-items:center; gap:6px;
-      background:rgba(255,255,255,.08);
-      border:1px solid rgba(255,255,255,.18);
-      color:#fff; text-decoration:none; padding:8px 13px; border-radius:999px;
-      font-size:13px; font-weight:700;
-    }
-    .brand-hero { text-align:center; margin-top:16px; }
-    .brand-hero h1 {
-      margin:0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size:32px; letter-spacing:3px; font-weight:700;
-    }
-    .brand-sub {
-      margin-top:6px; font-size:11px; letter-spacing:3px;
-      color:#e7d8c9; font-weight:700;
-    }
-
-    .picker-drawer {
-      max-width:800px; margin:12px auto 0; display:none;
-      background:#fff; color:var(--ink); border-radius:16px; padding:12px;
-      border:1px solid var(--border); box-shadow:0 12px 30px rgba(0,0,0,.22);
-    }
-    .picker-drawer.open { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    @media (max-width:520px) { .picker-drawer.open { grid-template-columns:1fr; } }
-    select, input, textarea {
-      width:100%; padding:11px 13px; border-radius:12px;
-      border:1px solid var(--border); background:#fff; color:var(--ink); font-size:15px;
-    }
-
-    main { max-width:800px; margin:0 auto; padding:16px 14px 124px; }
-
-    .search-box { margin-bottom:12px; }
-    .search-box input {
-      padding-left:16px; border-radius:16px;
-      box-shadow:0 4px 14px rgba(36,23,16,.04);
-    }
-
-    .cats {
-      display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:16px;
-      scrollbar-width:none;
-    }
-    .cats::-webkit-scrollbar { display:none; }
-    .cat-btn {
-      white-space:nowrap; padding:9px 16px; border-radius:999px;
-      border:1px solid var(--border); background:#fff; color:var(--ink);
-      font-weight:700; font-size:14px; cursor:pointer;
-    }
-    .cat-btn.active {
-      background:var(--espresso); color:#fff; border-color:var(--espresso);
-    }
-
-    .section-head {
-      display:flex; align-items:center; justify-content:space-between;
-      margin:20px 2px 10px;
-    }
-    .section-title { font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px; }
-    .count-pill {
-      background:#ebe3d5; color:var(--muted); font-size:12px; font-weight:800;
-      padding:3px 10px; border-radius:999px;
-    }
-
-    .menu-card {
-      background:var(--card); border:1px solid var(--border); border-radius:18px;
-      overflow:hidden; box-shadow:0 4px 16px rgba(36,23,16,.04);
-    }
-    .menu-row {
-      display:flex; align-items:center; justify-content:space-between; gap:14px;
-      padding:15px 18px; border-bottom:1px solid #f1ebe2;
-    }
-    .menu-row:last-child { border-bottom:0; }
-    .item-name { font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .badge-new {
-      background:var(--gold-soft); color:#8a5600; border:1px solid #f2d48d;
-      font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px;
-    }
-    .item-price { margin-top:4px; font-size:16px; font-weight:800; color:var(--espresso); }
-
-    .qty-box { display:flex; align-items:center; gap:12px; flex-shrink:0; }
-    .qty-btn {
-      width:36px; height:36px; border-radius:50%; border:1px solid var(--border);
-      background:#fff; color:var(--espresso); font-size:19px; font-weight:700;
-      cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
-    }
-    .qty-btn.plus {
-      background:var(--espresso); color:#fff; border-color:var(--espresso);
-    }
-    .qty-val { min-width:18px; text-align:center; font-weight:800; font-size:16px; }
-
-    .note-card {
-      margin-top:16px; background:#fff; border:1px solid var(--border);
-      border-radius:18px; padding:14px 16px;
-    }
-    .note-card label {
-      display:block; font-size:12px; font-weight:800; color:var(--muted);
-      text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px;
-    }
-
-    .cart-bar {
-      position:fixed; left:0; right:0; bottom:0; z-index:30;
-      background:rgba(36,23,16,.97); color:#fff; padding:12px 16px;
-      border-top:1px solid rgba(255,255,255,.12);
-    }
-    .cart-inner {
-      max-width:800px; margin:0 auto;
-      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-    }
-    .btn {
-      padding:10px 15px; border-radius:12px; border:0; font-weight:800;
-      font-size:14px; cursor:pointer;
-    }
-    .btn-gold { background:var(--gold); color:#241710; }
-    .btn-wa { background:var(--wa); color:#fff; }
-
-    .toast {
-      position:fixed; left:50%; bottom:86px; transform:translateX(-50%) translateY(16px);
-      background:var(--espresso); color:#fff; border:1px solid rgba(217,155,38,.6);
-      padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700;
-      opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:40;
-    }
-    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAR VIA VAI — Menu Digitale & Ordini al Tavolo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Configurazione Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        crema: '#FAF6F0',
+                        espresso: '#3B2314',
+                        'espresso-dark': '#26150B',
+                        'espresso-light': '#5A3A26',
+                        oro: '#C59B27',
+                        'oro-soft': '#F4ECDA',
+                        campari: '#B8332A',
+                        'campari-dark': '#962720',
+                        bordo: '#E8DFD3',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+        @media print {
+            body * { visibility: hidden; }
+            #qrPrintArea, #qrPrintArea * { visibility: visible; }
+            #qrPrintArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #FFFFFF;
+                padding: 16px;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div class="header-top">
-        <button class="table-pill" type="button" onclick="togglePicker()">
-          <span class="table-dot"></span>
-          <span id="tablePillText">SALA TV · Tavolo 1</span>
-          <span>▾</span>
-        </button>
-        <a class="staff-link" href="index.html?staff=1">Area Staff</a>
-      </div>
+<body class="bg-crema text-espresso font-sans antialiased min-h-screen flex flex-col selection:bg-oro-soft selection:text-espresso">
 
-      <div class="brand-hero">
-        <h1>BAR VIA VAI</h1>
-        <div class="brand-sub">CAFFETTERIA · APERITIVI · VINI</div>
-      </div>
+    <!-- ================= HEADER ELEGANTE ================= -->
+    <header class="bg-espresso text-crema pt-6 pb-5 px-4 shadow-md relative overflow-hidden no-print">
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#C59B27 1px, transparent 1px); background-size: 18px 18px;"></div>
 
-      <div class="picker-drawer" id="pickerDrawer">
-        <select id="salaSelect" onchange="syncTavoli()">
-          <option value="SALA TV">Sala TV</option>
-          <option value="SALA BIANCA">Sala Bianca</option>
-          <option value="SALA FUMO">Sala Fumo</option>
-          <option value="BANCONE">Bancone</option>
-        </select>
-        <select id="tavoloSelect" onchange="updatePill()"></select>
-      </div>
-    </div>
-  </header>
+        <div class="max-w-3xl mx-auto relative z-10">
+            <!-- Barra superiore: Tavolo Attivo & Area Staff -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <button
+                    id="tableIndicatorBtn"
+                    type="button"
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-espresso-dark/85 border border-oro/50 text-xs sm:text-sm font-medium text-crema hover:bg-espresso-dark transition active:scale-95"
+                    aria-label="Cambia tavolo"
+                >
+                    <span class="w-2 h-2 rounded-full bg-oro animate-pulse"></span>
+                    <span id="tableIndicatorText">Seleziona tavolo</span>
+                    <svg class="w-3.5 h-3.5 text-oro" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
 
-  <main>
-    <div class="search-box">
-      <input id="searchInput" type="search" placeholder="Cerca caffè, spritz, gin, vini, birre..." oninput="renderMenu()" />
-    </div>
+                <button
+                    id="openStaffBtn"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-crema transition active:scale-95"
+                    aria-label="Apri Area Staff"
+                >
+                    <svg class="w-3.5 h-3.5 text-oro" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Area Staff</span>
+                    <span id="staffBadgeCount" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-campari text-white text-[10px] font-bold leading-none">0</span>
+                </button>
+            </div>
 
-    <div class="cats" id="catBar"></div>
-    <div id="menuSections"></div>
-
-    <div class="note-card">
-      <label for="noteInput">Note per il bar</label>
-      <textarea id="noteInput" rows="2" placeholder="Es. poco ghiaccio, senza limone, doppio bicchiere..."></textarea>
-    </div>
-  </main>
-
-  <div class="cart-bar">
-    <div class="cart-inner">
-      <strong id="cartSummary">0 articoli — € 0,00</strong>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-wa" type="button" onclick="sendWhatsApp()">WhatsApp</button>
-        <button class="btn btn-gold" type="button" onclick="submitOrder()">Invia comanda</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast">Comanda inviata!</div>
-
-  <script>
-    const SALE = {
-      "SALA TV": ["1", "2", "3", "4"],
-      "SALA BIANCA": ["5", "6", "7", "8"],
-      "SALA FUMO": ["9", "10", "11", "12", "13", "14", "15", "16", "17"],
-      "BANCONE": ["bancone"]
-    };
-
-    const SECTIONS = [
-      {
-        id: "caffetteria",
-        title: "Caffetteria",
-        icon: "☕",
-        items: [
-          { id: "caffe-liscio", name: "Caffè liscio", price: 1.30 },
-          { id: "caffe-corretto", name: "Caffè corretto", price: 1.80 },
-          { id: "caffe-marocchino", name: "Caffè marocchino", price: 1.60 },
-          { id: "orzo-ginseng-nocciolino", name: "Orzo / Ginseng / Nocciolino", price: 1.70 },
-          { id: "cappuccio", name: "Cappuccio", price: 1.70 },
-          { id: "latte-macchiato", name: "Latte macchiato", price: 1.70 },
-          { id: "the-caldo", name: "Thé caldo", price: 2.50 },
-          { id: "cioccolata-calda", name: "Cioccolata calda", price: 3.00 },
-          { id: "cioccolata-panna", name: "Cioccolata con panna", price: 3.50 },
-          { id: "succo-frutta", name: "Succo di frutta", price: 3.00 },
-          { id: "estathe-brick", name: "Estathe brick", price: 2.00 },
-          { id: "spremuta", name: "Spremuta", price: 3.50 },
-          { id: "crema-caffe", name: "Crema caffè", price: 2.00 },
-          { id: "brioches", name: "Brioches", price: 1.30 }
-        ]
-      },
-      {
-        id: "vini-bianchi",
-        title: "Vini Bianchi",
-        icon: "🥂",
-        items: [
-          { id: "pinot-spina", name: "Pinot alla spina", price: 3.00 },
-          { id: "pinot-gambellara", name: "Pinot Gambellara", price: 2.50 },
-          { id: "gewurztraminer", name: "Gewürztraminer", price: 3.00 },
-          { id: "lugana-fraccarolo", name: "Lugana Fraccarolo", price: 4.00 },
-          { id: "lugana-brolettino", name: "Lugana Brolettino", price: 6.00 },
-          { id: "prosecco-cinzano", name: "Prosecco Cinzano", price: 3.50 },
-          { id: "prosecco-vedova-nera", name: "Prosecco Vedova Nera", price: 3.50 },
-          { id: "prosecco-montelvini", name: "Prosecco Montelvini", price: 3.50 }
-        ]
-      },
-      {
-        id: "vini-rossi",
-        title: "Vini Rossi",
-        icon: "🍷",
-        items: [
-          { id: "merlot", name: "Merlot", price: 2.00 },
-          { id: "terreforti", name: "Terreforti", price: 3.50 },
-          { id: "amarone", name: "Amarone", price: 4.50 },
-          { id: "ronchedone", name: "Ronchedone", price: 6.00 }
-        ]
-      },
-      {
-        id: "bibite",
-        title: "Bibite",
-        icon: "🥤",
-        items: [
-          { id: "acqua-bottiglia", name: "Acqua in bottiglia", price: 1.20 },
-          { id: "coca-cola", name: "Coca Cola (lattina) / Zero", price: 3.00 },
-          { id: "pepsi", name: "Pepsi / Pepsi Zero", price: 3.00 },
-          { id: "fanta-sprite-lemonsoda", name: "Fanta / Sprite / Lemon Soda", price: 3.00 },
-          { id: "estathe-bott-lipton", name: "Estathe (bott. / lattina) / Lipton", price: 3.00 },
-          { id: "aranciata-sp", name: "Aranciata San Pellegrino", price: 3.00 },
-          { id: "schweppes-chinotto-cedrata", name: "Schweppes / Chinotto / Cedrata", price: 3.00 },
-          { id: "gatorade", name: "Gatorade", price: 3.00 },
-          { id: "redbull", name: "Redbull", price: 3.50 },
-          { id: "bibite-vetro", name: "Bibite in vetro", price: 3.50 }
-        ]
-      },
-      {
-        id: "birre",
-        title: "Birre",
-        icon: "🍺",
-        items: [
-          { id: "forst-piccola", name: "Piccola Spina Forst Rossa", price: 2.50 },
-          { id: "forst-media", name: "Media Spina Forst Rossa", price: 4.00 },
-          { id: "hb-piccola", name: "Piccola Spina Hofbräu", price: 2.50 },
-          { id: "hb-media", name: "Media Spina Hofbräu", price: 4.00 },
-          { id: "ichnusa-50", name: "Ichnusa 50cl", price: 4.50 },
-          { id: "ichnusa-33", name: "Ichnusa 33cl", price: 3.00 },
-          { id: "franziskaner", name: "Franziskaner Weissbier", price: 4.50 },
-          { id: "menabrea", name: "Menabrea", price: 4.50 },
-          { id: "moretti", name: "Moretti", price: 4.50 },
-          { id: "tennents-corona-desperados", name: "Super Tennent's / Corona / Desperados", price: 3.50 },
-          { id: "heineken-becks-bud-ceres", name: "Heineken / Beck's / Bud / Ceres", price: 3.50 },
-          { id: "lowenbrau", name: "Löwenbräu", price: 3.00 }
-        ]
-      },
-      {
-        id: "amari-grappe",
-        title: "Amari, Grappe & Liquori",
-        icon: "🥃",
-        items: [
-          { id: "sambuca-capo-baileys", name: "Sambuca / Amaro del Capo / Baileys", price: 3.50 },
-          { id: "montenegro-fernet-brancamenta", name: "Montenegro / Fernet Branca / Branca Menta", price: 3.50 },
-          { id: "cynar-ramazzotti-vecchia", name: "Cynar / Ramazzotti / Vecchia Romagna", price: 3.50 },
-          { id: "unicum-averna-petrus-braulio", name: "Unicum / Averna / Petrus / Braulio", price: 3.50 },
-          { id: "grappa-bianca-caffo", name: "Grappa Bianca / Caffo (Bianca/Gialla)", price: 4.00 },
-          { id: "grappa-bacio-muse", name: "Grappa Il Bacio delle Muse", price: 4.00 },
-          { id: "grappa-18-lune", name: "Grappa 18 Lune", price: 4.00 },
-          { id: "grappa-poli", name: "Grappa Poli (Bianca/Barricata/Miele/Camomilla)", price: 4.00 },
-          { id: "grappa-limousine", name: "Grappa Limousine / Limousine Riserva", price: 4.00 }
-        ]
-      },
-      {
-        id: "whiskey-rum",
-        title: "Whiskey & Rum",
-        icon: "🥃",
-        items: [
-          { id: "whiskey-jack-wild", name: "Whiskey Jack Daniel's / Wild Turkey", price: 5.00 },
-          { id: "whiskey-honey-glen", name: "Whiskey American Honey / Glen Grant", price: 5.00 },
-          { id: "whiskey-smokehead-ballantines", name: "Whiskey Smokehead / Ballantine's", price: 5.00 },
-          { id: "rum-malibu", name: "Rum Malibù", price: 3.00 },
-          { id: "rum-havana", name: "Rum Havana 3 / Havana Riserva 7", price: 4.50 },
-          { id: "rum-pampero-matusalem", name: "Rum Pampero / Matusalem", price: 4.50 },
-          { id: "rum-zacapa", name: "Rum Zacapa 23", price: 9.00 }
-        ]
-      },
-      {
-        id: "aperitivi",
-        title: "Aperitivi",
-        icon: "🍹",
-        items: [
-          { id: "campari-liscio", name: "Campari liscio", price: 3.00 },
-          { id: "crodino-liscio", name: "Crodino liscio", price: 3.00 },
-          { id: "campari-aranciata", name: "Campari con aranciata", price: 3.50 },
-          { id: "campari-bianco-spina", name: "Campari con bianco spina", price: 3.50 },
-          { id: "campari-prosecco", name: "Campari con prosecco", price: 4.00, badge: "Nuovo prezzo" },
-          { id: "campari-bianco-fermo", name: "Campari con bianco fermo", price: 5.00 },
-          { id: "campari-martini", name: "Campari con Martini", price: 4.00 },
-          { id: "campari-in-due", name: "Campari in due (bianco/aranciata)", price: 5.00 },
-          { id: "crodino-bianco-spina", name: "Crodino con bianco spina", price: 3.50 },
-          { id: "crodino-prosecco", name: "Crodino con prosecco", price: 4.00 },
-          { id: "crodino-bianco-fermo", name: "Crodino con bianco fermo", price: 4.00 },
-          { id: "crodino-martini", name: "Crodino con Martini", price: 4.00 },
-          { id: "martini-bianco", name: "Martini Bianco", price: 3.50 }
-        ]
-      },
-      {
-        id: "spritz",
-        title: "Specialità Spritz",
-        icon: "🍊",
-        items: [
-          { id: "spritz-aperol", name: "Spritz Aperol", price: 5.00 },
-          { id: "spritz-campari", name: "Spritz Campari", price: 5.00 },
-          { id: "spritz-misto", name: "Spritz Misto", price: 5.00 },
-          { id: "spritz-bianco-fermo", name: "Spritz con bianco fermo", price: 5.00 },
-          { id: "spritz-brolettino", name: "Spritz con Brolettino", price: 7.00 }
-        ]
-      },
-      {
-        id: "gin",
-        title: "Selezione Gin Premium",
-        icon: "🍸",
-        items: [
-          { id: "gin-gordons", name: "Gordon's", price: 6.00 },
-          { id: "gin-tanqueray", name: "Tanqueray", price: 6.00 },
-          { id: "gin-mg", name: "Gin MG", price: 6.00 },
-          { id: "gin-bulldog", name: "BullDog", price: 8.00 },
-          { id: "gin-scapegrace", name: "ScapeGrace", price: 8.00 },
-          { id: "gin-ophir", name: "Ophir", price: 8.00 },
-          { id: "gin-malfy-classico", name: "Malfy Classico", price: 8.00 },
-          { id: "gin-malfy-limone", name: "Malfy Limone", price: 8.00 },
-          { id: "gin-malfy-arancia", name: "Malfy Arancia", price: 8.00 },
-          { id: "gin-malfy-pompelmo", name: "Malfy Pompelmo Rosa", price: 8.00 },
-          { id: "gin-cubical", name: "Cubical", price: 9.00 },
-          { id: "gin-cubical-kiss", name: "Cubical Kiss", price: 9.00 },
-          { id: "gin-mare", name: "Gin Mare", price: 10.00 },
-          { id: "gin-hendricks", name: "Hendrick's", price: 10.00 },
-          { id: "gin-monkey-47", name: "Monkey 47", price: 10.00 },
-          { id: "gin-portofino", name: "Portofino", price: 12.00 },
-          { id: "gin-amuerte-green", name: "Amuerte Green", price: 13.00 }
-        ]
-      },
-      {
-        id: "cocktails",
-        title: "Cocktails & Long Drinks",
-        icon: "🍹",
-        items: [
-          { id: "negroni", name: "Negroni", price: 6.00 },
-          { id: "negroni-sbagliato", name: "Negroni Sbagliato", price: 6.00 },
-          { id: "coca-monte", name: "Coca Monte", price: 6.00 },
-          { id: "coca-havana", name: "Coca Havana", price: 6.00 },
-          { id: "coca-malibu", name: "Coca Malibù", price: 6.00 },
-          { id: "long-island", name: "Long Island", price: 6.00 },
-          { id: "sex-on-the-beach", name: "Sex on the Beach", price: 6.00 },
-          { id: "midori-sour", name: "Midori Sour", price: 6.00 },
-          { id: "vodka-lemon-tonic", name: "Vodka Lemon / Tonic", price: 6.00 },
-          { id: "caffe-freddo", name: "Caffè Freddo", price: 2.50 },
-          { id: "caffe-freddo-baileys", name: "Caffè Freddo con Baileys", price: 3.00 }
-        ]
-      }
-    ];
-
-    const STORAGE_ORDERS = "barviavai_orders_v1";
-    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("barviavai_orders") : null;
-    const cart = {};
-    let activeCat = "tutti";
-
-    function fmtEur(v) {
-      return "€ " + v.toFixed(2).replace(".", ",");
-    }
-
-    function findSalaByTavolo(t) {
-      for (const [sala, list] of Object.entries(SALE)) {
-        if (list.includes(t)) return sala;
-      }
-      return "SALA TV";
-    }
-
-    function togglePicker() {
-      document.getElementById("pickerDrawer").classList.toggle("open");
-    }
-
-    function syncTavoli(preferred) {
-      const sala = document.getElementById("salaSelect").value;
-      const sel = document.getElementById("tavoloSelect");
-      sel.innerHTML = "";
-      SALE[sala].forEach(t => {
-        const opt = document.createElement("option");
-        opt.value = t;
-        opt.textContent = t === "bancone" ? "Bancone" : `Tavolo ${t}`;
-        sel.appendChild(opt);
-      });
-      if (preferred && SALE[sala].includes(preferred)) sel.value = preferred;
-      updatePill();
-    }
-
-    function updatePill() {
-      const sala = document.getElementById("salaSelect").value;
-      const t = document.getElementById("tavoloSelect").value;
-      document.getElementById("tablePillText").textContent =
-        t === "bancone" ? "BANCONE" : `${sala} · Tavolo ${t}`;
-    }
-
-    function renderCats() {
-      const bar = document.getElementById("catBar");
-      const tabs = [{ id: "tutti", title: "Tutto" }, ...SECTIONS.map(s => ({ id: s.id, title: s.title }))];
-      bar.innerHTML = tabs.map(c =>
-        `<button class="cat-btn ${c.id === activeCat ? "active" : ""}" type="button" onclick="setCat('${c.id}')">${c.title}</button>`
-      ).join("");
-    }
-
-    function setCat(id) {
-      activeCat = id;
-      renderCats();
-      renderMenu();
-    }
-
-    function renderMenu() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const wrap = document.getElementById("menuSections");
-      const visibleSections = SECTIONS
-        .filter(s => activeCat === "tutti" || s.id === activeCat)
-        .map(s => ({
-          ...s,
-          filtered: s.items.filter(i => !q || i.name.toLowerCase().includes(q) || s.title.toLowerCase().includes(q))
-        }))
-        .filter(s => s.filtered.length > 0);
-
-      if (!visibleSections.length) {
-        wrap.innerHTML = `<div class="note-card">Nessun prodotto trovato per "${q}".</div>`;
-        updateCartBar();
-        return;
-      }
-
-      wrap.innerHTML = visibleSections.map(sec => `
-        <div class="section-head">
-          <div class="section-title"><span>${sec.icon}</span><span>${sec.title}</span></div>
-          <span class="count-pill">${sec.filtered.length}</span>
+            <!-- Logo & Titolo -->
+            <div class="text-center">
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-[0.14em] text-crema">BAR VIA VAI</h1>
+                <p class="mt-1.5 text-[11px] sm:text-xs uppercase tracking-[0.22em] text-oro font-medium">
+                    CAFFETTERIA • APERITIVI • VINI
+                </p>
+            </div>
         </div>
-        <div class="menu-card">
-          ${sec.filtered.map(item => {
-            const qty = cart[item.id] || 0;
-            return `
-              <div class="menu-row">
+    </header>
+
+    <!-- ================= RICERCA & TAB CATEGORIE STICKY ================= -->
+    <div class="sticky top-0 z-30 bg-crema/95 backdrop-blur-md border-b border-bordo shadow-sm no-print">
+        <div class="max-w-3xl mx-auto px-4 pt-3 pb-2">
+            <div class="relative">
+                <svg class="w-4 h-4 text-espresso/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"></path>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Cerca caffè, spritz, gin, vini, birre..."
+                    aria-label="Cerca nel menu"
+                    class="w-full pl-10 pr-9 py-2.5 bg-white border border-bordo rounded-xl text-sm text-espresso placeholder:text-espresso/45 focus:outline-none focus:ring-2 focus:ring-oro focus:border-oro shadow-sm"
+                >
+                <button
+                    id="clearSearchBtn"
+                    type="button"
+                    aria-label="Cancella ricerca"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-espresso/50 hover:text-espresso rounded-lg"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <nav aria-label="Categorie del menu" class="max-w-3xl mx-auto px-4 pb-3">
+            <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                <!-- Generato via JS -->
+            </div>
+        </nav>
+    </div>
+
+    <!-- ================= CONTENUTO PRINCIPALE: MENU ================= -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-28 no-print">
+        <div id="menuContainer" class="space-y-7">
+            <!-- Generato via JS -->
+        </div>
+
+        <!-- Stato Nessun Risultato -->
+        <div id="emptyState" class="hidden text-center py-14 px-4 bg-white rounded-2xl border border-bordo shadow-sm">
+            <p class="font-serif text-xl font-bold text-espresso">Nessun prodotto trovato</p>
+            <p class="text-sm text-espresso/65 mt-1">Prova a cercare un altro termine o mostra tutte le categorie.</p>
+            <button id="resetFiltersBtn" type="button" class="mt-4 px-5 py-2.5 bg-espresso text-crema text-sm font-medium rounded-xl hover:bg-espresso-light transition">
+                Mostra tutto il menu
+            </button>
+        </div>
+    </main>
+
+    <!-- ================= BARRA FLOTTANTE CARRELLO ================= -->
+    <div
+        id="floatingCartBar"
+        class="fixed bottom-0 inset-x-0 z-40 px-4 pb-4 pt-2 pointer-events-none translate-y-full opacity-0 transition-all duration-300 no-print"
+    >
+        <div class="max-w-3xl mx-auto">
+            <button
+                id="openCartBtn"
+                type="button"
+                class="pointer-events-auto w-full flex items-center justify-between gap-3 bg-espresso text-crema px-5 py-3.5 rounded-2xl shadow-xl border border-oro/40 hover:bg-espresso-dark active:scale-[0.99] transition"
+            >
+                <div class="flex items-center gap-3">
+                    <span id="floatingCartCount" class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full bg-campari text-white text-xs font-bold shadow">
+                        0
+                    </span>
+                    <div class="text-left">
+                        <p class="text-[11px] text-oro uppercase tracking-wider font-semibold">Il tuo ordine</p>
+                        <p id="floatingCartTotal" class="text-base font-bold tabular-nums leading-tight">€ 0,00</p>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-sm font-semibold bg-oro text-espresso-dark px-3.5 py-2 rounded-xl">
+                    Vedi Ordine
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MODALE SELEZIONE TAVOLO ================= -->
+    <div id="tableModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-dark/70 backdrop-blur-sm p-0 sm:p-4 no-print">
+        <div class="bg-crema w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-oro/30 animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div class="text-center mb-5">
+                <p class="text-xs uppercase tracking-[0.2em] text-oro font-semibold">Benvenuto al</p>
+                <h2 class="font-serif text-2xl font-bold text-espresso mt-0.5">BAR VIA VAI</h2>
+                <p class="text-sm text-espresso/70 mt-1">Seleziona la tua sala e il numero di tavolo per ordinare.</p>
+            </div>
+
+            <!-- 3 Sale separate (17 tavoli reali) -->
+            <div id="tableGrid" class="space-y-4 mb-4">
+                <!-- Generato via JS -->
+            </div>
+
+            <!-- Opzione Al Bancone -->
+            <div class="bg-white rounded-2xl p-3 border border-bordo">
+                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-espresso/70 mb-2">Al Bancone</p>
+                <button
+                    type="button"
+                    data-table="Bancone"
+                    class="table-option-btn w-full py-3 rounded-xl border border-bordo bg-crema/60 text-espresso font-semibold text-sm hover:border-oro hover:bg-oro-soft/70 transition flex items-center justify-center gap-2 active:scale-95"
+                >
+                    <span>🍸</span> Bancone
+                </button>
+            </div>
+
+            <button
+                id="closeTableModalBtn"
+                type="button"
+                class="mt-4 w-full py-2.5 text-xs font-medium text-espresso/60 hover:text-espresso hidden"
+            >
+                Annulla
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= DRAWER / MODALE CARRELLO ================= -->
+    <div id="cartModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-dark/70 backdrop-blur-sm p-0 sm:p-4 no-print">
+        <div class="bg-crema w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-oro/30 flex flex-col max-h-[92vh] animate-slide-up">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-bordo bg-white rounded-t-3xl">
                 <div>
-                  <div class="item-name">
-                    <span>${item.name}</span>
-                    ${item.badge ? `<span class="badge-new">${item.badge}</span>` : ""}
-                  </div>
-                  <div class="item-price">${fmtEur(item.price)}</div>
+                    <h2 class="font-serif text-xl font-bold text-espresso">Il tuo Ordine</h2>
+                    <p id="cartTableLabel" class="text-xs font-semibold text-campari">Tavolo non selezionato</p>
                 </div>
-                <div class="qty-box">
-                  <button class="qty-btn" type="button" onclick="changeQty('${item.id}', -1)">−</button>
-                  <span class="qty-val">${qty}</span>
-                  <button class="qty-btn plus" type="button" onclick="changeQty('${item.id}', 1)">+</button>
+                <button id="closeCartBtn" type="button" aria-label="Chiudi carrello" class="p-2 rounded-full bg-crema hover:bg-oro-soft text-espresso transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+                <ul id="cartItemsList" class="divide-y divide-bordo bg-white rounded-2xl border border-bordo overflow-hidden">
+                    <!-- Generato via JS -->
+                </ul>
+
+                <div>
+                    <label for="orderNotes" class="block text-xs font-semibold uppercase tracking-wider text-espresso/75 mb-1.5">
+                        Note per il bar (opzionale)
+                    </label>
+                    <textarea
+                        id="orderNotes"
+                        rows="2"
+                        placeholder="Es. poco ghiaccio, senza limone, caffè macchiato caldo..."
+                        class="w-full p-3 bg-white border border-bordo rounded-xl text-sm text-espresso placeholder:text-espresso/40 focus:outline-none focus:ring-2 focus:ring-oro focus:border-oro resize-none"
+                    ></textarea>
                 </div>
-              </div>
-            `;
-          }).join("")}
+
+                <div class="flex items-center justify-between bg-oro-soft/75 border border-oro/40 rounded-2xl px-4 py-3">
+                    <span class="text-sm font-semibold text-espresso">Totale Ordine</span>
+                    <span id="cartModalTotal" class="font-serif text-xl font-bold text-espresso tabular-nums">€ 0,00</span>
+                </div>
+            </div>
+
+            <div class="p-5 border-t border-bordo bg-white rounded-b-none sm:rounded-b-3xl space-y-2.5">
+                <button
+                    id="sendToBarBtn"
+                    type="button"
+                    class="w-full py-3.5 px-4 rounded-xl bg-espresso text-crema font-semibold text-sm sm:text-base shadow-md hover:bg-espresso-dark active:scale-[0.99] transition flex items-center justify-center gap-2"
+                >
+                    <svg class="w-5 h-5 text-oro" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Invia Ordine al Bar
+                </button>
+                <button
+                    id="sendWhatsappBtn"
+                    type="button"
+                    class="w-full py-3 px-4 rounded-xl bg-[#1E8E4B] text-white font-semibold text-sm hover:bg-[#18763E] active:scale-[0.99] transition flex items-center justify-center gap-2"
+                >
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.2-4.96-4.4-.15-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.44.54-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.81 2.02.96.3.15.49.22.57.34.07.12.07.72-.17 1.4z"/>
+                    </svg>
+                    Invia su WhatsApp
+                </button>
+            </div>
         </div>
-      `).join("");
-      updateCartBar();
-    }
+    </div>
 
-    function changeQty(id, delta) {
-      cart[id] = Math.max(0, (cart[id] || 0) + delta);
-      if (cart[id] === 0) delete cart[id];
-      renderMenu();
-    }
+    <!-- ================= MODALE CONFERMA ORDINE ================= -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso-dark/75 backdrop-blur-sm p-4 no-print">
+        <div class="bg-crema w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border border-oro/40 animate-fade-in">
+            <div class="w-16 h-16 mx-auto rounded-full bg-oro-soft border-2 border-oro flex items-center justify-center text-espresso mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h2 class="font-serif text-2xl font-bold text-espresso">Ordine Inviato!</h2>
+            <p class="text-sm text-espresso/75 mt-1">La tua comanda è stata salvata per il bar.</p>
 
-    function getCartItems() {
-      const all = SECTIONS.flatMap(s => s.items);
-      return all.filter(m => cart[m.id]).map(m => ({ ...m, qty: cart[m.id] }));
-    }
+            <div class="mt-4 bg-white rounded-2xl border border-bordo p-4 text-left space-y-2">
+                <div class="flex justify-between items-center text-xs uppercase tracking-wider font-semibold text-espresso/60">
+                    <span id="confirmOrderNumber">Ordine #101</span>
+                    <span id="confirmTableLabel" class="text-campari">SALA TV • Tavolo 1</span>
+                </div>
+                <ul id="confirmItemsList" class="text-sm text-espresso space-y-1 border-t border-bordo pt-2">
+                    <!-- Riepilogo -->
+                </ul>
+                <div id="confirmNotesBlock" class="hidden text-xs italic text-espresso/75 bg-crema rounded-lg p-2"></div>
+                <div class="flex justify-between items-center border-t border-bordo pt-2 font-bold text-espresso">
+                    <span>Totale</span>
+                    <span id="confirmTotal" class="tabular-nums">€ 0,00</span>
+                </div>
+            </div>
 
-    function updateCartBar() {
-      const items = getCartItems();
-      const count = items.reduce((s, i) => s + i.qty, 0);
-      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
-      document.getElementById("cartSummary").textContent = `${count} articoli — ${fmtEur(total)}`;
-    }
+            <button id="closeConfirmBtn" type="button" class="mt-5 w-full py-3 rounded-xl bg-espresso text-crema font-semibold text-sm hover:bg-espresso-dark transition">
+                Torna al Menu
+            </button>
+        </div>
+    </div>
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
-    }
+    <!-- ================= AREA STAFF: COMANDE & QR CODE ================= -->
+    <div id="staffModal" class="fixed inset-0 z-50 hidden bg-crema overflow-y-auto">
+        <div class="sticky top-0 z-20 bg-espresso text-crema px-4 py-3.5 shadow-md no-print">
+            <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-lg sm:text-xl font-bold tracking-wide">Area Staff — BAR VIA VAI</h2>
+                    <p class="text-[11px] text-oro uppercase tracking-wider">Comande & Mappa QR Tavoli</p>
+                </div>
+                <button id="closeStaffBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+                    Chiudi
+                </button>
+            </div>
+        </div>
 
-    function submitOrder() {
-      const items = getCartItems();
-      if (!items.length) return showToast("Aggiungi almeno un prodotto.");
-      const order = {
-        id: Date.now(),
-        time: new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }),
-        sala: document.getElementById("salaSelect").value,
-        tavolo: document.getElementById("tavoloSelect").value,
-        note: document.getElementById("noteInput").value.trim(),
-        items,
-        total: items.reduce((s, i) => s + i.qty * i.price, 0),
-        status: "Nuovo"
-      };
-      let orders = [];
-      try { orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS) || "[]"); } catch {}
-      orders.unshift(order);
-      localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
-      if (channel) channel.postMessage("updated");
+        <div class="max-w-4xl mx-auto px-4 py-5 space-y-6">
+            <!-- Tab Staff -->
+            <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-bordo shadow-sm no-print">
+                <button id="staffTabOrders" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-espresso text-crema transition">
+                    Comande
+                </button>
+                <button id="staffTabQr" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-espresso hover:bg-crema transition">
+                    Mappa & QR Tavoli (17)
+                </button>
+            </div>
 
-      Object.keys(cart).forEach(k => delete cart[k]);
-      document.getElementById("noteInput").value = "";
-      renderMenu();
-      showToast("Comanda inviata al bar!");
-    }
+            <!-- Scheda Comande -->
+            <section id="staffOrdersSection" class="space-y-4 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-2xl border border-bordo">
+                    <p id="staffOrdersSummary" class="text-xs font-semibold text-espresso/75">0 ordini totali</p>
+                    <button
+                        id="clearServedBtn"
+                        type="button"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-campari/40 text-campari hover:bg-campari hover:text-white transition disabled:opacity-40"
+                    >
+                        Svuota i serviti
+                    </button>
+                </div>
 
-    function sendWhatsApp() {
-      const items = getCartItems();
-      if (!items.length) return showToast("Aggiungi almeno un prodotto.");
-      const sala = document.getElementById("salaSelect").value;
-      const tavolo = document.getElementById("tavoloSelect").value;
-      const note = document.getElementById("noteInput").value.trim();
-      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
-      const lines = [
-        `BAR VIA VAI — ${sala} (${tavolo === "bancone" ? "Bancone" : "Tavolo " + tavolo})`,
-        ...items.map(i => `- ${i.qty}× ${i.name} (${fmtEur(i.qty * i.price)})`),
-        `Totale: ${fmtEur(total)}`,
-        note ? `Note: ${note}` : ""
-      ].filter(Boolean);
-      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
-    }
+                <div id="staffOrdersList" class="grid gap-4 sm:grid-cols-2">
+                    <!-- Comande generate via JS -->
+                </div>
 
-    const params = new URLSearchParams(location.search);
-    const tParam = params.get("tavolo") || "1";
-    document.getElementById("salaSelect").value = findSalaByTavolo(tParam);
-    syncTavoli(tParam);
-    renderCats();
-    renderMenu();
-  </script>
+                <div id="staffNoOrders" class="text-center py-14 bg-white rounded-2xl border border-bordo">
+                    <p class="font-serif text-lg font-bold text-espresso">Nessuna comanda ricevuta</p>
+                    <p class="text-xs text-espresso/60 mt-1">Gli ordini inviati dai tavoli appariranno qui e resteranno salvati in locale.</p>
+                </div>
+            </section>
+
+            <!-- Scheda Mappa & QR Code -->
+            <section id="staffQrSection" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-bordo no-print">
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-espresso">Mappa & Codici QR (17 tavoli)</h3>
+                        <p class="text-xs text-espresso/65">Ogni QR apre il menu con sala e tavolo già selezionati (es. <code>?tavolo=5a</code>, <code>?tavolo=14a</code>).</p>
+                    </div>
+                    <button
+                        id="printQrBtn"
+                        type="button"
+                        class="px-4 py-2.5 rounded-xl bg-campari text-white text-sm font-semibold hover:bg-campari-dark transition shadow-sm"
+                    >
+                        Stampa QR Code
+                    </button>
+                </div>
+
+                <div id="qrPrintArea" class="space-y-6">
+                    <!-- Griglia QR suddivisa per le 3 sale generata via JS -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ================= LOGICA APPLICAZIONE ================= -->
+    <script>
+        // 1. MAPPA ESATTA DELLE 3 SALE E 17 TAVOLI
+        const ROOMS = [
+            { id: 'sala-bianca', name: 'SALA BIANCA', tables: ['11', '12', '13', '14'] },
+            { id: 'sala-fumo', name: 'SALA FUMO', tables: ['4', '5', '5a', '6', '7', '8', '9', '10', '10a'] },
+            { id: 'sala-tv', name: 'SALA TV', tables: ['1', '2', '3', '14a'] }
+        ];
+
+        const TABLE_LOOKUP = {};
+        ROOMS.forEach(room => {
+            room.tables.forEach(t => {
+                TABLE_LOOKUP[t.toLowerCase()] = { label: t, room: room.name };
+            });
+        });
+
+        function formatTableLabel(val) {
+            if (!val) return 'Tavolo non selezionato';
+            if (String(val).toLowerCase() === 'bancone') return 'Bancone';
+            const match = TABLE_LOOKUP[String(val).toLowerCase()];
+            return match ? `${match.room} • Tavolo ${match.label}` : `Tavolo ${val}`;
+        }
+
+        // 2. LISTINO COMPLETO (11 CATEGORIE, TUTTI I PREZZI AGGIORNATI)
+        const MENU_DATA = [
+            {
+                id: 'caffetteria',
+                title: 'Caffetteria',
+                icon: '☕',
+                items: [
+                    { id: 'caf-1', name: 'Caffè liscio', price: 1.30 },
+                    { id: 'caf-2', name: 'Caffè corretto', price: 1.80 },
+                    { id: 'caf-3', name: 'Caffè marocchino', price: 1.60 },
+                    { id: 'caf-4', name: 'Orzo / Ginseng / Nocciolino', price: 1.70 },
+                    { id: 'caf-5', name: 'Cappuccio', price: 1.70 },
+                    { id: 'caf-6', name: 'Latte macchiato', price: 1.70 },
+                    { id: 'caf-7', name: 'Thé caldo', price: 2.50 },
+                    { id: 'caf-8', name: 'Cioccolata calda', price: 3.00 },
+                    { id: 'caf-9', name: 'Cioccolata con panna', price: 3.50 },
+                    { id: 'caf-10', name: 'Succo di frutta', price: 3.00 },
+                    { id: 'caf-11', name: 'Estathe brick', price: 2.00 },
+                    { id: 'caf-12', name: 'Spremuta', price: 3.50 },
+                    { id: 'caf-13', name: 'Crema caffè', price: 2.00 },
+                    { id: 'caf-14', name: 'Brioches', price: 1.30 }
+                ]
+            },
+            {
+                id: 'vini-bianchi',
+                title: 'Vini Bianchi',
+                icon: '🥂',
+                items: [
+                    { id: 'vb-1', name: 'Pinot alla spina', price: 3.00 },
+                    { id: 'vb-2', name: 'Pinot Gambellara', price: 2.50 },
+                    { id: 'vb-3', name: 'Gewürztraminer', price: 3.00 },
+                    { id: 'vb-4', name: 'Lugana Fraccarolo', price: 4.00 },
+                    { id: 'vb-5', name: 'Lugana Brolettino', price: 6.00 },
+                    { id: 'vb-6', name: 'Prosecco Cinzano', price: 3.50 },
+                    { id: 'vb-7', name: 'Prosecco Vedova Nera', price: 3.50 },
+                    { id: 'vb-8', name: 'Prosecco Montelvini', price: 3.50 }
+                ]
+            },
+            {
+                id: 'vini-rossi',
+                title: 'Vini Rossi',
+                icon: '🍷',
+                items: [
+                    { id: 'vr-1', name: 'Merlot', price: 2.00 },
+                    { id: 'vr-2', name: 'Terreforti', price: 3.50 },
+                    { id: 'vr-3', name: 'Amarone', price: 4.50 },
+                    { id: 'vr-4', name: 'Ronchedone', price: 6.00 }
+                ]
+            },
+            {
+                id: 'bibite',
+                title: 'Bibite',
+                icon: '🥤',
+                items: [
+                    { id: 'bib-1', name: 'Acqua in bottiglia', price: 1.20 },
+                    { id: 'bib-2', name: 'Coca Cola (lattina) / Zero', price: 3.00 },
+                    { id: 'bib-3', name: 'Pepsi / Pepsi Zero', price: 3.00 },
+                    { id: 'bib-4', name: 'Fanta / Sprite / Lemon Soda', price: 3.00 },
+                    { id: 'bib-5', name: 'Estathe (bott. / lattina) / Lipton', price: 3.00 },
+                    { id: 'bib-6', name: 'Aranciata San Pellegrino', price: 3.00 },
+                    { id: 'bib-7', name: 'Schweppes / Chinotto / Cedrata', price: 3.00 },
+                    { id: 'bib-8', name: 'Gatorade', price: 3.00 },
+                    { id: 'bib-9', name: 'Redbull', price: 3.50 },
+                    { id: 'bib-10', name: 'Bibite in vetro', price: 3.50 }
+                ]
+            },
+            {
+                id: 'amari-grappe',
+                title: 'Amari, Grappe & Liquori',
+                icon: '🥃',
+                items: [
+                    { id: 'am-1', name: 'Sambuca / Amaro del Capo / Baileys', price: 3.50 },
+                    { id: 'am-2', name: 'Montenegro / Fernet Branca / Branca Menta', price: 3.50 },
+                    { id: 'am-3', name: 'Cynar / Ramazzotti / Vecchia Romagna', price: 3.50 },
+                    { id: 'am-4', name: 'Unicum / Averna / Petrus / Braulio', price: 3.50 },
+                    { id: 'am-5', name: 'Grappa Bianca / Caffo (Bianca/Gialla)', price: 4.00 },
+                    { id: 'am-6', name: 'Grappa Il Bacio delle Muse', price: 4.00 },
+                    { id: 'am-7', name: 'Grappa 18 Lune', price: 4.00 },
+                    { id: 'am-8', name: 'Grappa Poli (Bianca/Barricata/Miele/Camomilla)', price: 4.00 },
+                    { id: 'am-9', name: 'Grappa Limousine / Limousine Riserva', price: 4.00 }
+                ]
+            },
+            {
+                id: 'whiskey-rum',
+                title: 'Whiskey & Rum',
+                icon: '🧊',
+                items: [
+                    { id: 'wr-1', name: "Whiskey Jack Daniel's / Wild Turkey", price: 5.00 },
+                    { id: 'wr-2', name: 'Whiskey American Honey / Glen Grant', price: 5.00 },
+                    { id: 'wr-3', name: "Whiskey Smokehead / Ballantine's", price: 5.00 },
+                    { id: 'wr-4', name: 'Rum Malibù', price: 3.00 },
+                    { id: 'wr-5', name: 'Rum Havana 3 / Havana Riserva 7', price: 4.50 },
+                    { id: 'wr-6', name: 'Rum Pampero / Matusalem', price: 4.50 },
+                    { id: 'wr-7', name: 'Rum Zacapa 23', price: 9.00 }
+                ]
+            },
+            {
+                id: 'birre',
+                title: 'Birre',
+                icon: '🍺',
+                items: [
+                    { id: 'bir-1', name: 'Piccola Spina Forst Rossa', price: 2.50 },
+                    { id: 'bir-2', name: 'Media Spina Forst Rossa', price: 4.00 },
+                    { id: 'bir-3', name: 'Piccola Spina Hofbräu', price: 2.50 },
+                    { id: 'bir-4', name: 'Media Spina Hofbräu', price: 4.00 },
+                    { id: 'bir-5', name: 'Ichnusa 50cl', price: 4.50 },
+                    { id: 'bir-6', name: 'Ichnusa 33cl', price: 3.00 },
+                    { id: 'bir-7', name: 'Franziskaner Weissbier', price: 4.50 },
+                    { id: 'bir-8', name: 'Menabrea', price: 4.50 },
+                    { id: 'bir-9', name: 'Moretti', price: 4.00 },
+                    { id: 'bir-10', name: "Super Tennent's / Corona / Desperados", price: 3.50 },
+                    { id: 'bir-11', name: "Heineken / Beck's / Bud / Ceres", price: 3.50 },
+                    { id: 'bir-12', name: 'Löwenbräu', price: 3.00 }
+                ]
+            },
+            {
+                id: 'aperitivi',
+                title: 'Aperitivi',
+                icon: '🍊',
+                items: [
+                    { id: 'ap-1', name: 'Campari liscio', price: 3.00 },
+                    { id: 'ap-2', name: 'Crodino liscio', price: 3.00 },
+                    { id: 'ap-3', name: 'Campari con aranciata', price: 3.50 },
+                    { id: 'ap-4', name: 'Campari con bianco spina', price: 3.50 },
+                    { id: 'ap-5', name: 'Campari con prosecco', price: 4.00, badge: 'Nuovo prezzo' },
+                    { id: 'ap-6', name: 'Campari con bianco fermo', price: 5.00 },
+                    { id: 'ap-7', name: 'Campari con Martini', price: 4.00 },
+                    { id: 'ap-8', name: 'Campari in due (bianco/aranciata)', price: 5.00 },
+                    { id: 'ap-9', name: 'Crodino con bianco spina', price: 3.50 },
+                    { id: 'ap-10', name: 'Crodino con prosecco', price: 4.00 },
+                    { id: 'ap-11', name: 'Crodino con bianco fermo', price: 4.00 },
+                    { id: 'ap-12', name: 'Crodino con Martini', price: 4.00 },
+                    { id: 'ap-13', name: 'Martini Bianco', price: 3.50 }
+                ]
+            },
+            {
+                id: 'gin',
+                title: 'Selezione Gin Premium',
+                icon: '🍸',
+                items: [
+                    { id: 'gin-1', name: "Gordon's", price: 6.00 },
+                    { id: 'gin-2', name: 'Tanqueray', price: 6.00 },
+                    { id: 'gin-3', name: 'Gin MG', price: 6.00 },
+                    { id: 'gin-4', name: 'BullDog', price: 8.00 },
+                    { id: 'gin-5', name: 'ScapeGrace', price: 8.00 },
+                    { id: 'gin-6', name: 'Ophir', price: 8.00 },
+                    { id: 'gin-7', name: 'Malfy Classico', price: 8.00 },
+                    { id: 'gin-8', name: 'Malfy Limone', price: 8.00 },
+                    { id: 'gin-9', name: 'Malfy Arancia', price: 8.00 },
+                    { id: 'gin-10', name: 'Malfy Pompelmo Rosa', price: 8.00 },
+                    { id: 'gin-11', name: 'Cubical', price: 9.00 },
+                    { id: 'gin-12', name: 'Cubical Kiss', price: 9.00 },
+                    { id: 'gin-13', name: 'Gin Mare', price: 10.00 },
+                    { id: 'gin-14', name: "Hendrick's", price: 10.00 },
+                    { id: 'gin-15', name: 'Monkey 47', price: 10.00 },
+                    { id: 'gin-16', name: 'Portofino', price: 12.00 },
+                    { id: 'gin-17', name: 'Amuerte Green', price: 13.00 }
+                ]
+            },
+            {
+                id: 'spritz',
+                title: 'Specialità Spritz',
+                icon: '🍹',
+                items: [
+                    { id: 'sp-1', name: 'Spritz Aperol', price: 5.00 },
+                    { id: 'sp-2', name: 'Spritz Campari', price: 5.00 },
+                    { id: 'sp-3', name: 'Spritz Misto', price: 5.00 },
+                    { id: 'sp-4', name: 'Spritz con bianco fermo', price: 5.00 },
+                    { id: 'sp-5', name: 'Spritz con Brolettino', price: 7.00 }
+                ]
+            },
+            {
+                id: 'cocktails',
+                title: 'Cocktails & Long Drinks',
+                icon: '✨',
+                items: [
+                    { id: 'ck-1', name: 'Negroni', price: 6.00 },
+                    { id: 'ck-2', name: 'Negroni Sbagliato', price: 6.00 },
+                    { id: 'ck-3', name: 'Coca Monte', price: 6.00 },
+                    { id: 'ck-4', name: 'Coca Havana', price: 6.00 },
+                    { id: 'ck-5', name: 'Coca Malibù', price: 6.00 },
+                    { id: 'ck-6', name: 'Long Island', price: 6.00 },
+                    { id: 'ck-7', name: 'Sex on the Beach', price: 6.00 },
+                    { id: 'ck-8', name: 'Midori Sour', price: 6.00 },
+                    { id: 'ck-9', name: 'Vodka Lemon / Tonic', price: 6.00 },
+                    { id: 'ck-10', name: 'Caffè Freddo', price: 2.50 },
+                    { id: 'ck-11', name: 'Caffè Freddo con Baileys', price: 3.00 }
+                ]
+            }
+        ];
+
+        const ITEMS_BY_ID = {};
+        MENU_DATA.forEach(cat => cat.items.forEach(item => { ITEMS_BY_ID[item.id] = item; }));
+
+        // 3. LOCALSTORAGE & STATO
+        const STORAGE_KEY_ORDERS = 'bar_via_vai_orders_v1';
+        const STORAGE_KEY_COUNTER = 'bar_via_vai_counter_v1';
+
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveOrders() {
+            try {
+                localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+                localStorage.setItem(STORAGE_KEY_COUNTER, String(orderCounter));
+            } catch (e) {
+                // Ignora eventuali errori di quota
+            }
+        }
+
+        let selectedTable = null;
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let cart = {};
+        let orders = loadOrders();
+        let orderCounter = parseInt(localStorage.getItem(STORAGE_KEY_COUNTER) || '101', 10);
+
+        const formatPrice = (num) => '€ ' + num.toFixed(2).replace('.', ',');
+        const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+        function getCartTotals() {
+            let count = 0;
+            let total = 0;
+            Object.entries(cart).forEach(([id, qty]) => {
+                if (qty > 0 && ITEMS_BY_ID[id]) {
+                    count += qty;
+                    total += ITEMS_BY_ID[id].price * qty;
+                }
+            });
+            return { count, total };
+        }
+
+        // 4. RIFERIMENTI DOM
+        const tableIndicatorBtn = document.getElementById('tableIndicatorBtn');
+        const tableIndicatorText = document.getElementById('tableIndicatorText');
+        const tableModal = document.getElementById('tableModal');
+        const tableGrid = document.getElementById('tableGrid');
+        const closeTableModalBtn = document.getElementById('closeTableModalBtn');
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const menuContainer = document.getElementById('menuContainer');
+        const emptyState = document.getElementById('emptyState');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+        const floatingCartBar = document.getElementById('floatingCartBar');
+        const floatingCartCount = document.getElementById('floatingCartCount');
+        const floatingCartTotal = document.getElementById('floatingCartTotal');
+        const openCartBtn = document.getElementById('openCartBtn');
+
+        const cartModal = document.getElementById('cartModal');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const cartTableLabel = document.getElementById('cartTableLabel');
+        const cartItemsList = document.getElementById('cartItemsList');
+        const orderNotes = document.getElementById('orderNotes');
+        const cartModalTotal = document.getElementById('cartModalTotal');
+        const sendToBarBtn = document.getElementById('sendToBarBtn');
+        const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
+
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmOrderNumber = document.getElementById('confirmOrderNumber');
+        const confirmTableLabel = document.getElementById('confirmTableLabel');
+        const confirmItemsList = document.getElementById('confirmItemsList');
+        const confirmNotesBlock = document.getElementById('confirmNotesBlock');
+        const confirmTotal = document.getElementById('confirmTotal');
+        const closeConfirmBtn = document.getElementById('closeConfirmBtn');
+
+        const openStaffBtn = document.getElementById('openStaffBtn');
+        const staffBadgeCount = document.getElementById('staffBadgeCount');
+        const staffModal = document.getElementById('staffModal');
+        const closeStaffBtn = document.getElementById('closeStaffBtn');
+        const staffTabOrders = document.getElementById('staffTabOrders');
+        const staffTabQr = document.getElementById('staffTabQr');
+        const staffOrdersSection = document.getElementById('staffOrdersSection');
+        const staffQrSection = document.getElementById('staffQrSection');
+        const staffOrdersSummary = document.getElementById('staffOrdersSummary');
+        const clearServedBtn = document.getElementById('clearServedBtn');
+        const staffOrdersList = document.getElementById('staffOrdersList');
+        const staffNoOrders = document.getElementById('staffNoOrders');
+        const qrPrintArea = document.getElementById('qrPrintArea');
+        const printQrBtn = document.getElementById('printQrBtn');
+
+        // 5. GESTIONE TAVOLI
+        function initTableGrid() {
+            tableGrid.innerHTML = ROOMS.map(room => `
+                <div class="bg-white rounded-2xl p-3.5 border border-bordo shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-[0.16em] text-espresso">${room.name}</span>
+                        <span class="text-[11px] font-medium text-oro bg-oro-soft px-2 py-0.5 rounded-full">${room.tables.length} tavoli</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2">
+                        ${room.tables.map(t => `
+                            <button
+                                type="button"
+                                data-table="${t}"
+                                class="table-option-btn py-2.5 rounded-xl border border-bordo bg-crema/60 text-espresso font-bold text-sm hover:border-oro hover:bg-oro-soft/70 transition active:scale-95"
+                            >
+                                ${t}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.table-option-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setTable(btn.getAttribute('data-table'));
+                    closeTableModal();
+                });
+            });
+        }
+
+        function setTable(val) {
+            const raw = String(val).trim();
+            if (raw.toLowerCase() === 'bancone') {
+                selectedTable = 'Bancone';
+            } else {
+                const info = TABLE_LOOKUP[raw.toLowerCase()];
+                selectedTable = info ? info.label : raw;
+            }
+            const label = formatTableLabel(selectedTable);
+            tableIndicatorText.textContent = label;
+            cartTableLabel.textContent = label;
+        }
+
+        function openTableModal() {
+            closeTableModalBtn.classList.toggle('hidden', !selectedTable);
+            tableModal.classList.remove('hidden');
+            tableModal.classList.add('flex');
+        }
+
+        function closeTableModal() {
+            tableModal.classList.add('hidden');
+            tableModal.classList.remove('flex');
+        }
+
+        tableIndicatorBtn.addEventListener('click', openTableModal);
+        closeTableModalBtn.addEventListener('click', closeTableModal);
+
+        // 6. MENU & RICERCA
+        function renderTabs() {
+            const tabs = [
+                { id: 'all', label: 'Tutto' },
+                ...MENU_DATA.map(c => ({ id: c.id, label: c.title }))
+            ];
+
+            categoryTabs.innerHTML = tabs.map(tab => {
+                const isActive = activeCategory === tab.id;
+                const cls = isActive
+                    ? 'bg-espresso text-oro border-espresso shadow-sm'
+                    : 'bg-white text-espresso border-bordo hover:border-oro hover:bg-oro-soft/40';
+                return `
+                    <button
+                        type="button"
+                        data-cat="${tab.id}"
+                        class="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border transition whitespace-nowrap ${cls}"
+                    >
+                        ${tab.label}
+                    </button>
+                `;
+            }).join('');
+
+            categoryTabs.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCategory = btn.getAttribute('data-cat');
+                    renderTabs();
+                    renderMenu();
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        }
+
+        function renderMenu() {
+            const q = normalize(searchQuery.trim());
+            let totalFound = 0;
+
+            const html = MENU_DATA
+                .filter(cat => activeCategory === 'all' || cat.id === activeCategory)
+                .map(cat => {
+                    const items = q
+                        ? cat.items.filter(it => normalize(it.name).includes(q) || normalize(cat.title).includes(q))
+                        : cat.items;
+
+                    if (items.length === 0) return '';
+                    totalFound += items.length;
+
+                    const rows = items.map(item => {
+                        const qty = cart[item.id] || 0;
+                        return `
+                            <li class="flex items-center justify-between gap-3 py-3.5 px-4 hover:bg-crema/50 transition-colors">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center flex-wrap gap-2">
+                                        <span class="text-sm sm:text-base font-medium text-espresso leading-snug">${item.name}</span>
+                                        ${item.badge ? `<span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-campari text-white rounded-full">${item.badge}</span>` : ''}
+                                    </div>
+                                    <p class="text-sm font-bold text-espresso-light tabular-nums mt-0.5">${formatPrice(item.price)}</p>
+                                </div>
+
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button
+                                        type="button"
+                                        data-action="dec"
+                                        data-id="${item.id}"
+                                        aria-label="Rimuovi ${item.name}"
+                                        class="w-8 h-8 rounded-full border border-bordo flex items-center justify-center text-espresso font-bold transition active:scale-90 ${qty === 0 ? 'opacity-35 pointer-events-none bg-crema' : 'bg-white hover:bg-oro-soft'}"
+                                    >
+                                        −
+                                    </button>
+                                    <span class="w-5 text-center text-sm font-bold tabular-nums ${qty > 0 ? 'text-campari' : 'text-espresso/40'}">${qty}</span>
+                                    <button
+                                        type="button"
+                                        data-action="inc"
+                                        data-id="${item.id}"
+                                        aria-label="Aggiungi ${item.name}"
+                                        class="w-8 h-8 rounded-full bg-espresso text-crema flex items-center justify-center font-bold shadow-sm hover:bg-espresso-dark transition active:scale-90"
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                            </li>
+                        `;
+                    }).join('');
+
+                    return `
+                        <section class="animate-fade-in">
+                            <div class="flex items-center gap-2 mb-2.5 px-1">
+                                <span class="text-lg" aria-hidden="true">${cat.icon}</span>
+                                <h2 class="font-serif text-xl sm:text-2xl font-bold text-espresso tracking-wide">${cat.title}</h2>
+                                <span class="ml-auto text-xs font-semibold text-espresso/60 bg-white border border-bordo px-2.5 py-0.5 rounded-full">
+                                    ${items.length}
+                                </span>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-bordo shadow-sm overflow-hidden">
+                                <ul class="divide-y divide-bordo/70">
+                                    ${rows}
+                                </ul>
+                            </div>
+                        </section>
+                    `;
+                }).join('');
+
+            menuContainer.innerHTML = html;
+
+            if (totalFound === 0) {
+                menuContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                menuContainer.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        menuContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            updateQuantity(btn.getAttribute('data-id'), btn.getAttribute('data-action') === 'inc' ? 1 : -1);
+        });
+
+        function updateQuantity(itemId, delta) {
+            const nextQty = (cart[itemId] || 0) + delta;
+            if (nextQty <= 0) {
+                delete cart[itemId];
+            } else {
+                cart[itemId] = nextQty;
+            }
+            renderMenu();
+            updateFloatingCart();
+            if (!cartModal.classList.contains('hidden')) {
+                renderCartModal();
+            }
+        }
+
+        function updateFloatingCart() {
+            const { count, total } = getCartTotals();
+            floatingCartCount.textContent = count;
+            floatingCartTotal.textContent = formatPrice(total);
+            if (count > 0) {
+                floatingCartBar.classList.remove('translate-y-full', 'opacity-0');
+            } else {
+                floatingCartBar.classList.add('translate-y-full', 'opacity-0');
+            }
+        }
+
+        // 7. CARRELLO & INVIO ORDINE
+        function openCartModal() {
+            if (!selectedTable) {
+                openTableModal();
+                return;
+            }
+            renderCartModal();
+            cartModal.classList.remove('hidden');
+            cartModal.classList.add('flex');
+        }
+
+        function closeCartModal() {
+            cartModal.classList.add('hidden');
+            cartModal.classList.remove('flex');
+        }
+
+        function renderCartModal() {
+            const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+            const { total } = getCartTotals();
+
+            if (entries.length === 0) {
+                cartItemsList.innerHTML = `<li class="p-6 text-center text-sm text-espresso/60">Il carrello è vuoto.</li>`;
+                cartModalTotal.textContent = formatPrice(0);
+                sendToBarBtn.disabled = true;
+                sendWhatsappBtn.disabled = true;
+                sendToBarBtn.classList.add('opacity-50');
+                sendWhatsappBtn.classList.add('opacity-50');
+                return;
+            }
+
+            sendToBarBtn.disabled = false;
+            sendWhatsappBtn.disabled = false;
+            sendToBarBtn.classList.remove('opacity-50');
+            sendWhatsappBtn.classList.remove('opacity-50');
+
+            cartItemsList.innerHTML = entries.map(([id, qty]) => {
+                const item = ITEMS_BY_ID[id];
+                return `
+                    <li class="flex items-center justify-between gap-3 p-3.5">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-espresso truncate">${item.name}</p>
+                            <p class="text-xs text-espresso/65 tabular-nums">${formatPrice(item.price)} cad. • ${formatPrice(item.price * qty)}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" data-cart-action="dec" data-id="${id}" class="w-7 h-7 rounded-full border border-bordo bg-crema text-espresso font-bold flex items-center justify-center">−</button>
+                            <span class="w-5 text-center text-sm font-bold text-campari tabular-nums">${qty}</span>
+                            <button type="button" data-cart-action="inc" data-id="${id}" class="w-7 h-7 rounded-full bg-espresso text-crema font-bold flex items-center justify-center">+</button>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+
+            cartModalTotal.textContent = formatPrice(total);
+        }
+
+        cartItemsList.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-cart-action]');
+            if (!btn) return;
+            updateQuantity(btn.getAttribute('data-id'), btn.getAttribute('data-cart-action') === 'inc' ? 1 : -1);
+        });
+
+        openCartBtn.addEventListener('click', openCartModal);
+        closeCartBtn.addEventListener('click', closeCartModal);
+
+        // Salva comanda in localStorage
+        sendToBarBtn.addEventListener('click', () => {
+            const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+            if (entries.length === 0) return;
+
+            const { total } = getCartTotals();
+            const notes = orderNotes.value.trim();
+            const orderItems = entries.map(([id, qty]) => ({
+                name: ITEMS_BY_ID[id].name,
+                qty,
+                price: ITEMS_BY_ID[id].price
+            }));
+
+            const newOrder = {
+                id: orderCounter++,
+                table: formatTableLabel(selectedTable),
+                time: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+                items: orderItems,
+                notes,
+                total,
+                status: 'Nuovo'
+            };
+
+            orders.unshift(newOrder);
+            saveOrders();
+            updateStaffBadge();
+            renderStaffOrders();
+
+            // Conferma
+            confirmOrderNumber.textContent = `Ordine #${newOrder.id}`;
+            confirmTableLabel.textContent = newOrder.table;
+            confirmItemsList.innerHTML = orderItems.map(it => `
+                <li class="flex justify-between gap-2">
+                    <span><strong>${it.qty}×</strong> ${it.name}</span>
+                    <span class="tabular-nums font-medium">${formatPrice(it.price * it.qty)}</span>
+                </li>
+            `).join('');
+
+            if (notes) {
+                confirmNotesBlock.textContent = `Note: "${notes}"`;
+                confirmNotesBlock.classList.remove('hidden');
+            } else {
+                confirmNotesBlock.classList.add('hidden');
+            }
+
+            confirmTotal.textContent = formatPrice(total);
+
+            cart = {};
+            orderNotes.value = '';
+            renderMenu();
+            updateFloatingCart();
+            closeCartModal();
+
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+
+        closeConfirmBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        // Invio via WhatsApp
+        sendWhatsappBtn.addEventListener('click', () => {
+            const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+            if (entries.length === 0) return;
+
+            const { total } = getCartTotals();
+            const tableText = formatTableLabel(selectedTable);
+            const notes = orderNotes.value.trim();
+
+            let msg = `☕ *ORDINE BAR VIA VAI*\n📍 *${tableText}*\n\n`;
+            entries.forEach(([id, qty]) => {
+                const it = ITEMS_BY_ID[id];
+                msg += `• ${qty}x ${it.name} (${formatPrice(it.price * qty)})\n`;
+            });
+            if (notes) msg += `\n📝 *Note:* ${notes}\n`;
+            msg += `\n💰 *Totale: ${formatPrice(total)}*`;
+
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        });
+
+        // 8. RICERCA
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+            renderMenu();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            searchInput.focus();
+            renderMenu();
+        });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            activeCategory = 'all';
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderTabs();
+            renderMenu();
+        });
+
+        // 9. AREA STAFF: COMANDE & QR CODE
+        function updateStaffBadge() {
+            const activeCount = orders.filter(o => o.status !== 'Servito').length;
+            staffBadgeCount.textContent = activeCount;
+            staffBadgeCount.classList.toggle('hidden', activeCount === 0);
+        }
+
+        function getStatusStyle(status) {
+            if (status === 'Nuovo') return 'bg-campari text-white';
+            if (status === 'In preparazione') return 'bg-oro text-espresso-dark';
+            return 'bg-emerald-100 text-emerald-800';
+        }
+
+        function getNextStatusLabel(status) {
+            if (status === 'Nuovo') return 'Inizia preparazione';
+            if (status === 'In preparazione') return 'Segna come Servito';
+            return 'Riapri come Nuovo';
+        }
+
+        function renderStaffOrders() {
+            const servedCount = orders.filter(o => o.status === 'Servito').length;
+            staffOrdersSummary.textContent = `${orders.length} ordini totali • ${servedCount} serviti`;
+            clearServedBtn.disabled = servedCount === 0;
+
+            if (orders.length === 0) {
+                staffOrdersList.innerHTML = '';
+                staffNoOrders.classList.remove('hidden');
+                return;
+            }
+            staffNoOrders.classList.add('hidden');
+
+            staffOrdersList.innerHTML = orders.map(order => {
+                const isServed = order.status === 'Servito';
+                return `
+                    <article class="bg-white rounded-2xl border ${isServed ? 'border-bordo opacity-75' : 'border-campari/40'} shadow-sm p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 pb-2 border-b border-bordo">
+                                <div>
+                                    <p class="font-serif text-base font-bold text-espresso leading-tight">${order.table}</p>
+                                    <p class="text-[11px] text-espresso/60 mt-0.5">Ordine #${order.id} • ${order.time}</p>
+                                </div>
+                                <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getStatusStyle(order.status)}">
+                                    ${order.status}
+                                </span>
+                            </div>
+                            <ul class="mt-2.5 space-y-1 text-sm text-espresso">
+                                ${order.items.map(it => `<li class="flex justify-between gap-2"><span><strong>${it.qty}×</strong> ${it.name}</span><span class="tabular-nums text-espresso/70">${formatPrice(it.price * it.qty)}</span></li>`).join('')}
+                            </ul>
+                            ${order.notes ? `<p class="mt-2 text-xs italic bg-oro-soft/70 text-espresso p-2 rounded-lg">Note: ${order.notes}</p>` : ''}
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-bordo">
+                            <span class="font-bold text-sm text-espresso tabular-nums">Tot: ${formatPrice(order.total)}</span>
+                            <button
+                                type="button"
+                                data-cycle-status="${order.id}"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-crema hover:bg-espresso-dark transition active:scale-95"
+                            >
+                                ${getNextStatusLabel(order.status)}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        staffOrdersList.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-cycle-status]');
+            if (!btn) return;
+            const orderId = Number(btn.getAttribute('data-cycle-status'));
+            const target = orders.find(o => o.id === orderId);
+            if (!target) return;
+
+            if (target.status === 'Nuovo') target.status = 'In preparazione';
+            else if (target.status === 'In preparazione') target.status = 'Servito';
+            else target.status = 'Nuovo';
+
+            saveOrders();
+            updateStaffBadge();
+            renderStaffOrders();
+        });
+
+        clearServedBtn.addEventListener('click', () => {
+            orders = orders.filter(o => o.status !== 'Servito');
+            saveOrders();
+            updateStaffBadge();
+            renderStaffOrders();
+        });
+
+        function renderQrCodes() {
+            const baseUrl = window.location.href.split('?')[0];
+            qrPrintArea.innerHTML = ROOMS.map(room => `
+                <div class="space-y-3">
+                    <h4 class="font-serif text-base font-bold uppercase tracking-[0.14em] text-espresso border-b border-oro/50 pb-1">
+                        ${room.name} (${room.tables.length} tavoli)
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        ${room.tables.map(t => {
+                            const tableUrl = `${baseUrl}?tavolo=${encodeURIComponent(t)}`;
+                            const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tableUrl)}`;
+                            return `
+                                <div class="bg-white rounded-2xl border border-bordo p-3 text-center shadow-sm break-inside-avoid">
+                                    <p class="font-serif text-xs font-bold tracking-[0.14em] text-espresso uppercase">BAR VIA VAI</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-oro mt-0.5">${room.name}</p>
+                                    <img
+                                        src="${qrSrc}"
+                                        alt="QR Code ${room.name} Tavolo ${t}"
+                                        class="w-32 h-32 mx-auto my-2 rounded-lg border border-bordo"
+                                        onerror="this.src='https://placehold.co/200x200/FAF6F0/3B2314?text=Tavolo+${encodeURIComponent(t)}'"
+                                    >
+                                    <p class="font-bold text-base text-campari">Tavolo ${t}</p>
+                                    <p class="text-[10px] text-espresso/60 mt-0.5">Scansiona per ordinare</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        openStaffBtn.addEventListener('click', () => {
+            renderStaffOrders();
+            staffModal.classList.remove('hidden');
+        });
+        closeStaffBtn.addEventListener('click', () => staffModal.classList.add('hidden'));
+
+        staffTabOrders.addEventListener('click', () => {
+            staffTabOrders.classList.add('bg-espresso', 'text-crema');
+            staffTabQr.classList.remove('bg-espresso', 'text-crema');
+            staffOrdersSection.classList.remove('hidden');
+            staffQrSection.classList.add('hidden');
+        });
+
+        staffTabQr.addEventListener('click', () => {
+            staffTabQr.classList.add('bg-espresso', 'text-crema');
+            staffTabOrders.classList.remove('bg-espresso', 'text-crema');
+            staffQrSection.classList.remove('hidden');
+            staffOrdersSection.classList.add('hidden');
+            renderQrCodes();
+        });
+
+        printQrBtn.addEventListener('click', () => window.print());
+
+        // 10. AVVIO INIZIALE
+        initTableGrid();
+        renderTabs();
+        renderMenu();
+        updateFloatingCart();
+        updateStaffBadge();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tavoloParam = urlParams.get('tavolo');
+        if (tavoloParam) {
+            setTable(tavoloParam);
+        } else {
+            openTableModal();
+        }
+    </script>
 </body>
 </html>
