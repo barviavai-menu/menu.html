@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Menu Digitale — BAR VIA VAI</title>
+  <style>
+    :root {
+      --bg:#f5f2ec; --card:#ffffff; --ink:#1c1917; --muted:#6b655e;
+      --accent:#b45309; --accent-dark:#78350f; --gold:#fef3c7; --border:#e6e0d6;
+      --wa:#15803d;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+
+    header {
+      position:sticky; top:0; z-index:20;
+      background:linear-gradient(135deg, #1c1917 0%, #292524 100%);
+      color:#fff; padding:14px 16px; border-bottom:3px solid var(--accent);
+    }
+    .top-row {
+      max-width:920px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .brand-wrap { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .brand { font-weight:900; letter-spacing:1.4px; font-size:19px; }
+    .pill {
+      background:rgba(245,158,11,.18); border:1px solid rgba(251,191,36,.45);
+      color:#fde68a; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:800;
+    }
+    .sub-pill { font-size:12px; color:#d6d3d1; }
+
+    main { max-width:920px; margin:16px auto; padding:0 14px 118px; }
+    .box {
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      padding:14px; box-shadow:0 4px 16px rgba(28,25,23,.05); margin-bottom:14px;
+    }
+    .selectors { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:520px) { .selectors { grid-template-columns:1fr; } }
+    label { display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.5px; }
+    select, input, textarea {
+      width:100%; padding:11px 12px; border-radius:11px; border:1px solid var(--border);
+      background:#faf9f7; color:var(--ink); font-size:15px;
+    }
+
+    .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; }
+    .cat-btn {
+      white-space:nowrap; padding:8px 14px; border-radius:999px; border:1px solid var(--border);
+      background:var(--card); color:var(--ink); font-weight:700; font-size:13px; cursor:pointer;
+    }
+    .cat-btn.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+
+    .menu-item {
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      padding:14px 16px; display:flex; justify-content:space-between; align-items:center;
+      gap:14px; margin-bottom:10px; box-shadow:0 2px 10px rgba(28,25,23,.04);
+    }
+    .item-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:16px; font-weight:800; }
+    .badge { background:var(--gold); color:var(--accent-dark); font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; }
+    .price { font-weight:900; font-size:16px; color:var(--accent-dark); margin-top:4px; }
+    .qty-box { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .qty-num { min-width:22px; text-align:center; font-weight:900; font-size:16px; }
+
+    .btn {
+      padding:10px 14px; border-radius:11px; border:0; font-weight:800;
+      font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+    }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-soft { background:#efece6; color:var(--ink); }
+    .btn-wa { background:var(--wa); color:#fff; }
+
+    .cart-bar {
+      position:fixed; left:0; right:0; bottom:0; z-index:30;
+      background:rgba(28,25,23,.97); backdrop-filter:blur(8px);
+      color:#fff; padding:12px 16px; border-top:1px solid rgba(255,255,255,.12);
+    }
+    .cart-inner {
+      max-width:920px; margin:0 auto;
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .cart-actions { display:flex; gap:8px; }
+
+    .toast {
+      position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(16px);
+      background:#1c1917; color:#fff; border:1px solid rgba(251,191,36,.5);
+      padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700;
+      opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:40;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand-wrap">
+        <span class="brand">BAR VIA VAI</span>
+        <span class="pill" id="activeTablePill">SALA TV · Tavolo 1</span>
+      </div>
+      <span class="sub-pill">Ordina dal tuo telefono</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="box selectors">
+      <div>
+        <label for="salaSelect">Sala</label>
+        <select id="salaSelect" onchange="syncTavoli()">
+          <option value="SALA TV">Sala TV</option>
+          <option value="SALA BIANCA">Sala Bianca</option>
+          <option value="SALA FUMO">Sala Fumo</option>
+          <option value="BANCONE">Bancone</option>
+        </select>
+      </div>
+      <div>
+        <label for="tavoloSelect">Tavolo</label>
+        <select id="tavoloSelect" onchange="updatePill()"></select>
+      </div>
+    </div>
+
+    <div class="box" style="padding:10px 14px;">
+      <input id="searchInput" type="search" placeholder="Cerca nel menu (es. Campari, Spritz, Caffè)..." oninput="renderMenu()" />
+    </div>
+
+    <div class="cats" id="catBar"></div>
+    <div id="menuList"></div>
+
+    <div class="box">
+      <label for="noteInput">Note per il bar</label>
+      <textarea id="noteInput" rows="2" placeholder="Es. poco ghiaccio, senza limone, doppio bicchiere..."></textarea>
+    </div>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-inner">
+      <strong id="cartSummary">0 articoli — € 0,00</strong>
+      <div class="cart-actions">
+        <button class="btn btn-wa" onclick="sendWhatsApp()">WhatsApp</button>
+        <button class="btn btn-primary" onclick="submitOrder()">Invia comanda</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Comanda inviata al bar!</div>
+
+  <script>
+    const SALE = {
+      "SALA TV": ["1", "2", "3", "4"],
+      "SALA BIANCA": ["5", "6", "7", "8"],
+      "SALA FUMO": ["9", "10", "11", "12", "13", "14", "15", "16", "17"],
+      "BANCONE": ["bancone"]
+    };
+
+    const CATEGORIES = ["Tutti", "Aperitivi", "Caffetteria", "Bibite"];
+
+    const MENU = [
+      { id: "campari-prosecco", cat: "Aperitivi", name: "Campari con prosecco", price: 4.00, badge: "Nuovo prezzo" },
+      { id: "spritz-aperol", cat: "Aperitivi", name: "Spritz Aperol", price: 5.00 },
+      { id: "caffe", cat: "Caffetteria", name: "Caffè espresso", price: 1.30 },
+      { id: "cappuccino", cat: "Caffetteria", name: "Cappuccino", price: 1.80 },
+      { id: "acqua", cat: "Bibite", name: "Acqua naturale / frizzante", price: 1.50 }
+    ];
+
+    const STORAGE_ORDERS = "barviavai_orders_v1";
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("barviavai_orders") : null;
+    let activeCat = "Tutti";
+    const cart = {};
+
+    function findSalaByTavolo(t) {
+      for (const [sala, list] of Object.entries(SALE)) {
+        if (list.includes(t)) return sala;
+      }
+      return "SALA TV";
+    }
+
+    function syncTavoli(preferredTavolo) {
+      const sala = document.getElementById("salaSelect").value;
+      const sel = document.getElementById("tavoloSelect");
+      sel.innerHTML = "";
+      SALE[sala].forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t === "bancone" ? "Bancone" : `Tavolo ${t}`;
+        sel.appendChild(opt);
+      });
+      if (preferredTavolo && SALE[sala].includes(preferredTavolo)) sel.value = preferredTavolo;
+      updatePill();
+    }
+
+    function updatePill() {
+      const sala = document.getElementById("salaSelect").value;
+      const t = document.getElementById("tavoloSelect").value;
+      document.getElementById("activeTablePill").textContent =
+        t === "bancone" ? "BANCONE" : `${sala} · Tavolo ${t}`;
+    }
+
+    function renderCats() {
+      const bar = document.getElementById("catBar");
+      bar.innerHTML = CATEGORIES.map(c =>
+        `<button class="cat-btn ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderCats();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const wrap = document.getElementById("menuList");
+      const qTxt = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const items = MENU.filter(m =>
+        (activeCat === "Tutti" || m.cat === activeCat) &&
+        (!qTxt || m.name.toLowerCase().includes(qTxt))
+      );
+      if (!items.length) {
+        wrap.innerHTML = "<div class='box'>Nessun prodotto trovato.</div>";
+        updateCartBar();
+        return;
+      }
+      wrap.innerHTML = items.map(item => {
+        const q = cart[item.id] || 0;
+        return `
+          <div class="menu-item">
+            <div>
+              <div class="item-title">
+                <span>${item.name}</span>
+                ${item.badge ? `<span class="badge">${item.badge}</span>` : ""}
+              </div>
+              <div class="price">€ ${item.price.toFixed(2)}</div>
+            </div>
+            <div class="qty-box">
+              <button class="btn btn-soft" onclick="changeQty('${item.id}', -1)">−</button>
+              <span class="qty-num">${q}</span>
+              <button class="btn btn-primary" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateCartBar();
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      if (cart[id] === 0) delete cart[id];
+      renderMenu();
+    }
+
+    function getCartItems() {
+      return MENU.filter(m => cart[m.id]).map(m => ({ ...m, qty: cart[m.id] }));
+    }
+
+    function updateCartBar() {
+      const items = getCartItems();
+      const count = items.reduce((s, i) => s + i.qty, 0);
+      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+      document.getElementById("cartSummary").textContent = `${count} articoli — € ${total.toFixed(2)}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function loadOrders() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_ORDERS) || "[]"); } catch { return []; }
+    }
+
+    function submitOrder() {
+      const items = getCartItems();
+      if (!items.length) return showToast("Aggiungi almeno un prodotto.");
+      const order = {
+        id: Date.now(),
+        time: new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }),
+        sala: document.getElementById("salaSelect").value,
+        tavolo: document.getElementById("tavoloSelect").value,
+        note: document.getElementById("noteInput").value.trim(),
+        items,
+        total: items.reduce((s, i) => s + i.qty * i.price, 0),
+        status: "Nuovo"
+      };
+      const orders = loadOrders();
+      orders.unshift(order);
+      localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
+      if (channel) channel.postMessage("updated");
+
+      Object.keys(cart).forEach(k => delete cart[k]);
+      document.getElementById("noteInput").value = "";
+      renderMenu();
+      showToast("Comanda inviata al bar!");
+    }
+
+    function sendWhatsApp() {
+      const items = getCartItems();
+      if (!items.length) return showToast("Aggiungi almeno un prodotto.");
+      const sala = document.getElementById("salaSelect").value;
+      const tavolo = document.getElementById("tavoloSelect").value;
+      const note = document.getElementById("noteInput").value.trim();
+      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+      const lines = [
+        `BAR VIA VAI — ${sala} (${tavolo === "bancone" ? "Bancone" : "Tavolo " + tavolo})`,
+        ...items.map(i => `- ${i.qty}× ${i.name} (€ ${(i.qty * i.price).toFixed(2)})`),
+        `Totale: € ${total.toFixed(2)}`,
+        note ? `Note: ${note}` : ""
+      ].filter(Boolean);
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+    }
+
+    const params = new URLSearchParams(location.search);
+    const tParam = params.get("tavolo");
+    if (tParam) {
+      document.getElementById("salaSelect").value = findSalaByTavolo(tParam);
+      syncTavoli(tParam);
+    } else {
+      syncTavoli();
+    }
+    renderCats();
+    renderMenu();
+  </script>
+</body>
+</html>
