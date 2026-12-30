@@ -19,7 +19,9 @@
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--espresso); }
     header { background: var(--espresso); color: var(--bg); padding: 18px 16px; text-align: center; }
     h1 { margin: 0; font-size: 26px; letter-spacing: .12em; }
-    .pill { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: var(--espresso-dark); border: 1px solid var(--oro); font-size: 13px; font-weight: 700; }
+    .info { margin-top: 6px; font-size: 12px; line-height: 1.45; color: #F4ECDA; opacity: .95; }
+    .info a { color: var(--oro); text-decoration: none; font-weight: 700; }
+    .pill { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: var(--espresso-dark); border: 1px solid var(--oro); font-size: 13px; font-weight: 700; }
     main { max-width: 760px; margin: 0 auto; padding: 16px 16px 115px; }
     .search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--bordo); background: #fff; font-size: 15px; margin-bottom: 10px; }
     .cats {
@@ -70,6 +72,10 @@
 <body>
   <header>
     <h1>BAR VIA VAI</h1>
+    <div class="info">
+      Via Santissimi, Via SS. MM. Gervasio e Protasio, 51, 25030 Roccafranca BS<br />
+      Plus Code: FW77+8C Roccafranca (BS) • Tel. <a href="tel:0307091044">030 709 1044</a>
+    </div>
     <div id="tablePill" class="pill">Seleziona tavolo</div>
   </header>
   <main>
@@ -109,7 +115,7 @@
         { id: 'caf-11', name: 'Estathe brick', price: 2.00 },
         { id: 'caf-12', name: 'Spremuta', price: 3.50 },
         { id: 'caf-13', name: 'Crema caffè', price: 2.00 },
-        { id: 'caf-14', name: 'Brioches', price: 1.30 }
+        { id: 'caf-14', name: 'Brioches', price: 1.50 }
       ]},
       { title: 'Aperitivi', items: [
         { id: 'ap-1', name: 'Campari liscio', price: 3.00 },
