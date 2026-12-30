@@ -20,10 +20,40 @@
     header { background: var(--espresso); color: var(--bg); padding: 18px 16px; text-align: center; }
     h1 { margin: 0; font-size: 26px; letter-spacing: .12em; }
     .pill { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: var(--espresso-dark); border: 1px solid var(--oro); font-size: 13px; font-weight: 700; }
-    main { max-width: 760px; margin: 0 auto; padding: 16px 16px 110px; }
-    .search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--bordo); background: #fff; font-size: 15px; margin-bottom: 16px; }
+    main { max-width: 760px; margin: 0 auto; padding: 16px 16px 115px; }
+    .search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--bordo); background: #fff; font-size: 15px; margin-bottom: 10px; }
+    .cats {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 2px 12px;
+      background: var(--bg);
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--bordo);
+      background: #fff;
+      color: var(--espresso);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.active {
+      background: var(--espresso);
+      color: var(--bg);
+      border-color: var(--espresso);
+    }
     section { background: var(--card); border: 1px solid var(--bordo); border-radius: 16px; margin-bottom: 16px; overflow: hidden; }
-    section h2 { margin: 0; padding: 12px 16px; background: var(--oro-soft); font-size: 17px; border-bottom: 1px solid var(--bordo); }
+    section h2 { margin: 0; padding: 12px 16px; background: var(--oro-soft); font-size: 17px; border-bottom: 1px solid var(--bordo); display: flex; justify-content: space-between; align-items: center; }
+    section h2 span { font-size: 12px; font-weight: 700; opacity: .7; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--bordo); }
     .row:last-child { border-bottom: 0; }
     .badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--campari); color: #fff; font-size: 10px; font-weight: 800; text-transform: uppercase; }
@@ -34,6 +64,7 @@
     .send { background: var(--oro); color: var(--espresso-dark); border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 800; font-size: 14px; cursor: pointer; }
     .send:disabled { opacity: .6; cursor: wait; }
     textarea { width: 100%; border: 1px solid var(--bordo); border-radius: 12px; padding: 10px; font-family: inherit; margin-top: 8px; }
+    .empty { text-align: center; padding: 28px 16px; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; opacity: .75; }
   </style>
 </head>
 <body>
@@ -43,6 +74,7 @@
   </header>
   <main>
     <input id="search" class="search" type="search" placeholder="Cerca caffè, spritz, gin, vini, birre..." />
+    <div id="catBar" class="cats" aria-label="Categorie menu"></div>
     <div id="menuBox"></div>
     <label style="font-size:12px;font-weight:700;text-transform:uppercase;opacity:.75;">Note per il bar</label>
     <textarea id="notes" rows="2" placeholder="Es. poco ghiaccio, senza limone..."></textarea>
@@ -215,21 +247,44 @@
 
     let cart = {};
     let query = '';
+    let activeCat = 'Tutte';
     const euro = (n) => '€ ' + Number(n || 0).toFixed(2).replace('.', ',');
+
+    function renderCats() {
+      const names = ['Tutte', ...MENU.map((c) => c.title)];
+      document.getElementById('catBar').innerHTML = names.map((name) => (
+        `<button class="cat-btn ${activeCat === name ? 'active' : ''}" type="button" onclick="setCat('${name.replace(/'/g, "\\'")}')">${name}</button>`
+      )).join('');
+    }
+
+    window.setCat = (name) => {
+      activeCat = name;
+      renderCats();
+      render();
+      window.scrollTo({ top: document.querySelector('main').offsetTop - 8, behavior: 'smooth' });
+    };
 
     function render() {
       const q = query.trim().toLowerCase();
-      document.getElementById('menuBox').innerHTML = MENU.map((cat) => {
-        const items = q ? cat.items.filter((i) => i.name.toLowerCase().includes(q)) : cat.items;
-        if (!items.length) return '';
-        return `<section><h2>${cat.title}</h2>${items.map((i) => {
-          const n = cart[i.id] || 0;
-          return `<div class="row">
-            <div><strong>${i.name}</strong>${i.badge ? `<span class="badge">${i.badge}</span>` : ''}<div style="font-size:13px;opacity:.75;">${euro(i.price)}</div></div>
-            <div class="qty"><button type="button" onclick="chg('${i.id}',-1)">−</button><span>${n}</span><button class="plus" type="button" onclick="chg('${i.id}',1)">+</button></div>
-          </div>`;
-        }).join('')}</section>`;
-      }).join('');
+      const sections = MENU
+        .filter((cat) => activeCat === 'Tutte' || cat.title === activeCat)
+        .map((cat) => {
+          const items = q ? cat.items.filter((i) => i.name.toLowerCase().includes(q)) : cat.items;
+          if (!items.length) return '';
+          return `<section id="cat-${cat.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}">
+            <h2>${cat.title} <span>${items.length}</span></h2>
+            ${items.map((i) => {
+              const n = cart[i.id] || 0;
+              return `<div class="row">
+                <div><strong>${i.name}</strong>${i.badge ? `<span class="badge">${i.badge}</span>` : ''}<div style="font-size:13px;opacity:.75;">${euro(i.price)}</div></div>
+                <div class="qty"><button type="button" onclick="chg('${i.id}',-1)">−</button><span>${n}</span><button class="plus" type="button" onclick="chg('${i.id}',1)">+</button></div>
+              </div>`;
+            }).join('')}
+          </section>`;
+        })
+        .join('');
+
+      document.getElementById('menuBox').innerHTML = sections || '<div class="empty">Nessun prodotto trovato.</div>';
 
       let count = 0, total = 0;
       Object.entries(cart).forEach(([id, n]) => { if (n > 0 && byId[id]) { count += n; total += byId[id].price * n; } });
@@ -285,6 +340,7 @@
       }
     };
 
+    renderCats();
     render();
   </script>
 </body>
