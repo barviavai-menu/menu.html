@@ -3,190 +3,224 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BAR VIA VAI — Sale & Area Staff</title>
+  <title>BAR VIA VAI — Menu Digitale</title>
   <style>
     :root {
-      --bg:#f5f2ec; --card:#ffffff; --ink:#1c1917; --muted:#6b655e;
-      --accent:#b45309; --accent-dark:#78350f; --gold:#fef3c7; --border:#e6e0d6;
-      --ok:#15803d; --new:#991b1b;
+      --bg:#f4efe6;
+      --card:#ffffff;
+      --ink:#241710;
+      --muted:#6d5e53;
+      --espresso:#2c1810;
+      --espresso-2:#3d2217;
+      --gold:#d99b26;
+      --gold-soft:#fdf3dc;
+      --border:#e8dfd1;
+      --wa:#15803d;
     }
     * { box-sizing:border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+    body {
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+    }
 
     header {
       position:sticky; top:0; z-index:20;
-      background:linear-gradient(135deg, #1c1917 0%, #292524 100%);
-      color:#fff; padding:14px 16px; border-bottom:3px solid var(--accent);
+      background:linear-gradient(180deg, var(--espresso) 0%, var(--espresso-2) 100%);
+      color:#fff;
+      padding:14px 16px 20px;
+      border-bottom:1px solid rgba(255,255,255,.08);
     }
-    .top-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; max-width:1080px; margin:0 auto; }
-    .brand { font-weight:900; letter-spacing:1.4px; font-size:19px; }
-    .tabs { display:flex; gap:6px; flex-wrap:wrap; }
-    .tab-btn {
-      padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.16);
-      font-weight:700; font-size:13px; cursor:pointer; background:transparent; color:#e7e5e4;
+    .header-inner { max-width:800px; margin:0 auto; }
+    .header-top {
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
     }
-    .tab-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .table-pill {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.18);
+      color:#fff; padding:8px 13px; border-radius:999px;
+      font-size:13px; font-weight:700; cursor:pointer;
+    }
+    .table-dot { width:8px; height:8px; border-radius:50%; background:var(--gold); }
+    .staff-link {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.18);
+      color:#fff; text-decoration:none; padding:8px 13px; border-radius:999px;
+      font-size:13px; font-weight:700;
+    }
+    .brand-hero { text-align:center; margin-top:16px; }
+    .brand-hero h1 {
+      margin:0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size:32px; letter-spacing:3px; font-weight:700;
+    }
+    .brand-sub {
+      margin-top:6px; font-size:11px; letter-spacing:3px;
+      color:#e7d8c9; font-weight:700;
+    }
 
-    main { max-width:1080px; margin:18px auto; padding:0 14px 60px; }
-    .panel { display:none; }
-    .panel.active { display:block; }
-
-    .box {
-      background:var(--card); border:1px solid var(--border); border-radius:16px;
-      padding:16px; box-shadow:0 4px 16px rgba(28,25,23,.05); margin-bottom:14px;
+    .picker-drawer {
+      max-width:800px; margin:12px auto 0; display:none;
+      background:#fff; color:var(--ink); border-radius:16px; padding:12px;
+      border:1px solid var(--border); box-shadow:0 12px 30px rgba(0,0,0,.22);
     }
-    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .picker-drawer.open { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:520px) { .picker-drawer.open { grid-template-columns:1fr; } }
+    select, input, textarea {
+      width:100%; padding:11px 13px; border-radius:12px;
+      border:1px solid var(--border); background:#fff; color:var(--ink); font-size:15px;
+    }
+
+    main { max-width:800px; margin:0 auto; padding:16px 14px 124px; }
+
+    .search-box { margin-bottom:12px; }
+    .search-box input {
+      padding-left:16px; border-radius:16px;
+      box-shadow:0 4px 14px rgba(36,23,16,.04);
+    }
+
+    .cats {
+      display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:16px;
+      scrollbar-width:none;
+    }
+    .cats::-webkit-scrollbar { display:none; }
+    .cat-btn {
+      white-space:nowrap; padding:9px 16px; border-radius:999px;
+      border:1px solid var(--border); background:#fff; color:var(--ink);
+      font-weight:700; font-size:14px; cursor:pointer;
+    }
+    .cat-btn.active {
+      background:var(--espresso); color:#fff; border-color:var(--espresso);
+    }
+
+    .section-head {
+      display:flex; align-items:center; justify-content:space-between;
+      margin:20px 2px 10px;
+    }
+    .section-title { font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px; }
+    .count-pill {
+      background:#ebe3d5; color:var(--muted); font-size:12px; font-weight:800;
+      padding:3px 10px; border-radius:999px;
+    }
+
+    .menu-card {
+      background:var(--card); border:1px solid var(--border); border-radius:18px;
+      overflow:hidden; box-shadow:0 4px 16px rgba(36,23,16,.04);
+    }
+    .menu-row {
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      padding:15px 18px; border-bottom:1px solid #f1ebe2;
+    }
+    .menu-row:last-child { border-bottom:0; }
+    .item-name { font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .badge-new {
+      background:var(--gold-soft); color:#8a5600; border:1px solid #f2d48d;
+      font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px;
+    }
+    .item-price { margin-top:4px; font-size:16px; font-weight:800; color:var(--espresso); }
+
+    .qty-box { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+    .qty-btn {
+      width:36px; height:36px; border-radius:50%; border:1px solid var(--border);
+      background:#fff; color:var(--espresso); font-size:19px; font-weight:700;
+      cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+    }
+    .qty-btn.plus {
+      background:var(--espresso); color:#fff; border-color:var(--espresso);
+    }
+    .qty-val { min-width:18px; text-align:center; font-weight:800; font-size:16px; }
+
+    .note-card {
+      margin-top:16px; background:#fff; border:1px solid var(--border);
+      border-radius:18px; padding:14px 16px;
+    }
+    .note-card label {
+      display:block; font-size:12px; font-weight:800; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px;
+    }
+
+    .cart-bar {
+      position:fixed; left:0; right:0; bottom:0; z-index:30;
+      background:rgba(36,23,16,.97); color:#fff; padding:12px 16px;
+      border-top:1px solid rgba(255,255,255,.12);
+    }
+    .cart-inner {
+      max-width:800px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
     .btn {
-      padding:9px 14px; border-radius:11px; border:0; font-weight:800;
-      font-size:13px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;
+      padding:10px 15px; border-radius:12px; border:0; font-weight:800;
+      font-size:14px; cursor:pointer;
     }
-    .btn-primary { background:var(--accent); color:#fff; }
-    .btn-soft { background:#efece6; color:var(--ink); }
-    .btn-ok { background:var(--ok); color:#fff; }
+    .btn-gold { background:var(--gold); color:#241710; }
+    .btn-wa { background:var(--wa); color:#fff; }
 
-    .badge { display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; }
-    .st-Nuovo { background:#fee2e2; color:var(--new); }
-    .st-prep { background:var(--gold); color:var(--accent-dark); }
-    .st-Servito { background:#dcfce7; color:var(--ok); }
-
-    /* Mappa sale interattiva */
-    .rooms-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
-    .room-card {
-      background:var(--card); border:1px solid var(--border); border-radius:16px;
-      padding:16px; box-shadow:0 2px 10px rgba(28,25,23,.04);
+    .toast {
+      position:fixed; left:50%; bottom:86px; transform:translateX(-50%) translateY(16px);
+      background:var(--espresso); color:#fff; border:1px solid rgba(217,155,38,.6);
+      padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700;
+      opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:40;
     }
-    .room-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-    .room-head h3 { margin:0; font-size:16px; letter-spacing:.5px; }
-    .tables-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-    .table-btn {
-      position:relative; border:2px solid var(--border); background:#faf9f7; color:var(--ink);
-      border-radius:14px; padding:14px 8px; cursor:pointer; text-align:center;
-      font-weight:900; font-size:18px; transition:transform .12s, border-color .12s, background .12s;
-    }
-    .table-btn:hover { transform:translateY(-2px); border-color:var(--accent); }
-    .table-btn.wide { grid-column:span 3; font-size:15px; }
-    .table-btn.has-order { background:#fffbeb; border-color:var(--accent); }
-    .table-btn.is-new { background:#fef2f2; border-color:var(--new); }
-    .table-sub { display:block; font-size:11px; font-weight:700; color:var(--muted); margin-top:4px; }
-    .dot {
-      position:absolute; top:7px; right:7px; width:10px; height:10px; border-radius:50%;
-      display:none;
-    }
-    .table-btn.has-order .dot { display:block; background:var(--accent); }
-    .table-btn.is-new .dot { display:block; background:var(--new); }
-
-    /* Lista Area Staff */
-    .order-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; }
-    .order-card ul { margin:8px 0; padding-left:18px; }
-
-    /* Modale dettaglio tavolo */
-    .backdrop {
-      position:fixed; inset:0; background:rgba(28,25,23,.55); z-index:40;
-      display:none; align-items:flex-end; justify-content:center; padding:12px;
-    }
-    .backdrop.open { display:flex; }
-    .modal {
-      width:100%; max-width:620px; max-height:85vh; overflow:auto;
-      background:#fff; border-radius:20px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,.28);
-    }
-
-    /* QR Stampa */
-    .qr-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; width:100%; margin-top:10px; }
-    .qr-toolbar input { flex:1; min-width:240px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); font-size:14px; }
-    .qr-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
-    @media (max-width:720px) { .qr-grid { grid-template-columns:repeat(2, 1fr); } }
-    @media (max-width:460px) { .qr-grid { grid-template-columns:1fr; } }
-    .qr-card {
-      background:#fff; border:2px dashed #78716c; border-radius:12px;
-      padding:12px; text-align:center; break-inside:avoid; page-break-inside:avoid;
-    }
-    .qr-card img { width:165px; height:165px; object-fit:contain; display:block; margin:8px auto; }
-
-    @media print {
-      @page { size:A4 portrait; margin:10mm; }
-      body { background:#fff; }
-      header, .no-print, #panelRooms, #panelStaff, .backdrop { display:none !important; }
-      main { max-width:none; margin:0; padding:0; }
-      #panelQR { display:block !important; }
-      .qr-grid { grid-template-columns:repeat(3, 1fr); gap:9px; }
-      .qr-card { padding:9px; border-radius:8px; }
-      .qr-card img { width:145px; height:145px; }
-    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <header>
-    <div class="top-row">
-      <div class="brand">BAR VIA VAI</div>
-      <div class="tabs">
-        <button class="tab-btn active" id="tabRooms" onclick="switchTab('rooms')">Sale</button>
-        <button class="tab-btn" id="tabStaff" onclick="switchTab('staff')">Area Staff</button>
-        <button class="tab-btn" id="tabQR" onclick="switchTab('qr')">QR Stampa</button>
+    <div class="header-inner">
+      <div class="header-top">
+        <button class="table-pill" type="button" onclick="togglePicker()">
+          <span class="table-dot"></span>
+          <span id="tablePillText">SALA TV · Tavolo 1</span>
+          <span>▾</span>
+        </button>
+        <a class="staff-link" href="index.html?staff=1">Area Staff</a>
+      </div>
+
+      <div class="brand-hero">
+        <h1>BAR VIA VAI</h1>
+        <div class="brand-sub">CAFFETTERIA · APERITIVI · VINI</div>
+      </div>
+
+      <div class="picker-drawer" id="pickerDrawer">
+        <select id="salaSelect" onchange="syncTavoli()">
+          <option value="SALA TV">Sala TV</option>
+          <option value="SALA BIANCA">Sala Bianca</option>
+          <option value="SALA FUMO">Sala Fumo</option>
+          <option value="BANCONE">Bancone</option>
+        </select>
+        <select id="tavoloSelect" onchange="updatePill()"></select>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- SALE: Mappa interattiva dei tavoli -->
-    <section class="panel active" id="panelRooms">
-      <div class="box row">
-        <div>
-          <h2 style="margin:0 0 4px;">Mappa Sale & Comande al Tavolo</h2>
-          <div style="font-size:13px; color:var(--muted);">Tocca un tavolo per vedere l'ordine attivo, le note e aggiornare lo stato.</div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px; font-weight:700;">
-          <span class="badge st-Nuovo">Nuovo ordine</span>
-          <span class="badge st-prep">In preparazione</span>
-          <span class="badge" style="background:#efece6; color:var(--muted);">Libero</span>
-        </div>
-      </div>
-      <div class="rooms-grid" id="roomsGrid"></div>
-    </section>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="Cerca caffè, spritz, gin, vini, birre..." oninput="renderMenu()" />
+    </div>
 
-    <!-- AREA STAFF: Solo ordini ricevuti -->
-    <section class="panel" id="panelStaff">
-      <div class="box row">
-        <div>
-          <h2 style="margin:0 0 4px;">Area Staff — Ordini</h2>
-          <div style="font-size:13px; color:var(--muted);">Solo comande in arrivo (nessun menu).</div>
-        </div>
-        <button class="btn btn-soft" onclick="clearServed()">Svuota serviti</button>
-      </div>
-      <div id="staffOrdersList"></div>
-    </section>
+    <div class="cats" id="catBar"></div>
+    <div id="menuSections"></div>
 
-    <!-- QR STAMPA -->
-    <section class="panel" id="panelQR">
-      <div class="box no-print">
-        <div class="row">
-          <div>
-            <h2 style="margin:0 0 4px;">QR Code Tavoli (17 + Bancone)</h2>
-            <div style="font-size:13px; color:var(--muted);">Ogni QR apre <strong>menu.html</strong> già sul tavolo corrispondente.</div>
-          </div>
-          <button class="btn btn-primary" onclick="window.print()">Stampa PDF A4</button>
-        </div>
-        <div class="qr-toolbar">
-          <input id="qrBaseUrl" type="url" />
-          <button class="btn btn-soft" onclick="renderQR()">Aggiorna QR</button>
-        </div>
-      </div>
-      <div id="qrOutput"></div>
-    </section>
+    <div class="note-card">
+      <label for="noteInput">Note per il bar</label>
+      <textarea id="noteInput" rows="2" placeholder="Es. poco ghiaccio, senza limone, doppio bicchiere..."></textarea>
+    </div>
   </main>
 
-  <!-- Modale dettaglio ordine del tavolo cliccato -->
-  <div class="backdrop" id="tableModalBackdrop" onclick="closeTableModal(event)">
-    <div class="modal" onclick="event.stopPropagation()">
-      <div class="row" style="margin-bottom:10px;">
-        <div>
-          <div style="font-size:12px; font-weight:800; color:var(--accent);" id="modalSala">SALA</div>
-          <h2 style="margin:2px 0 0;" id="modalTitle">Tavolo</h2>
-        </div>
-        <button class="btn btn-soft" onclick="closeTableModal()">Chiudi</button>
+  <div class="cart-bar">
+    <div class="cart-inner">
+      <strong id="cartSummary">0 articoli — € 0,00</strong>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-wa" type="button" onclick="sendWhatsApp()">WhatsApp</button>
+        <button class="btn btn-gold" type="button" onclick="submitOrder()">Invia comanda</button>
       </div>
-      <div id="modalBody"></div>
     </div>
   </div>
+
+  <div class="toast" id="toast">Comanda inviata!</div>
 
   <script>
     const SALE = {
@@ -196,185 +230,370 @@
       "BANCONE": ["bancone"]
     };
 
+    const SECTIONS = [
+      {
+        id: "caffetteria",
+        title: "Caffetteria",
+        icon: "☕",
+        items: [
+          { id: "caffe-liscio", name: "Caffè liscio", price: 1.30 },
+          { id: "caffe-corretto", name: "Caffè corretto", price: 1.80 },
+          { id: "caffe-marocchino", name: "Caffè marocchino", price: 1.60 },
+          { id: "orzo-ginseng-nocciolino", name: "Orzo / Ginseng / Nocciolino", price: 1.70 },
+          { id: "cappuccio", name: "Cappuccio", price: 1.70 },
+          { id: "latte-macchiato", name: "Latte macchiato", price: 1.70 },
+          { id: "the-caldo", name: "Thé caldo", price: 2.50 },
+          { id: "cioccolata-calda", name: "Cioccolata calda", price: 3.00 },
+          { id: "cioccolata-panna", name: "Cioccolata con panna", price: 3.50 },
+          { id: "succo-frutta", name: "Succo di frutta", price: 3.00 },
+          { id: "estathe-brick", name: "Estathe brick", price: 2.00 },
+          { id: "spremuta", name: "Spremuta", price: 3.50 },
+          { id: "crema-caffe", name: "Crema caffè", price: 2.00 },
+          { id: "brioches", name: "Brioches", price: 1.30 }
+        ]
+      },
+      {
+        id: "vini-bianchi",
+        title: "Vini Bianchi",
+        icon: "🥂",
+        items: [
+          { id: "pinot-spina", name: "Pinot alla spina", price: 3.00 },
+          { id: "pinot-gambellara", name: "Pinot Gambellara", price: 2.50 },
+          { id: "gewurztraminer", name: "Gewürztraminer", price: 3.00 },
+          { id: "lugana-fraccarolo", name: "Lugana Fraccarolo", price: 4.00 },
+          { id: "lugana-brolettino", name: "Lugana Brolettino", price: 6.00 },
+          { id: "prosecco-cinzano", name: "Prosecco Cinzano", price: 3.50 },
+          { id: "prosecco-vedova-nera", name: "Prosecco Vedova Nera", price: 3.50 },
+          { id: "prosecco-montelvini", name: "Prosecco Montelvini", price: 3.50 }
+        ]
+      },
+      {
+        id: "vini-rossi",
+        title: "Vini Rossi",
+        icon: "🍷",
+        items: [
+          { id: "merlot", name: "Merlot", price: 2.00 },
+          { id: "terreforti", name: "Terreforti", price: 3.50 },
+          { id: "amarone", name: "Amarone", price: 4.50 },
+          { id: "ronchedone", name: "Ronchedone", price: 6.00 }
+        ]
+      },
+      {
+        id: "bibite",
+        title: "Bibite",
+        icon: "🥤",
+        items: [
+          { id: "acqua-bottiglia", name: "Acqua in bottiglia", price: 1.20 },
+          { id: "coca-cola", name: "Coca Cola (lattina) / Zero", price: 3.00 },
+          { id: "pepsi", name: "Pepsi / Pepsi Zero", price: 3.00 },
+          { id: "fanta-sprite-lemonsoda", name: "Fanta / Sprite / Lemon Soda", price: 3.00 },
+          { id: "estathe-bott-lipton", name: "Estathe (bott. / lattina) / Lipton", price: 3.00 },
+          { id: "aranciata-sp", name: "Aranciata San Pellegrino", price: 3.00 },
+          { id: "schweppes-chinotto-cedrata", name: "Schweppes / Chinotto / Cedrata", price: 3.00 },
+          { id: "gatorade", name: "Gatorade", price: 3.00 },
+          { id: "redbull", name: "Redbull", price: 3.50 },
+          { id: "bibite-vetro", name: "Bibite in vetro", price: 3.50 }
+        ]
+      },
+      {
+        id: "birre",
+        title: "Birre",
+        icon: "🍺",
+        items: [
+          { id: "forst-piccola", name: "Piccola Spina Forst Rossa", price: 2.50 },
+          { id: "forst-media", name: "Media Spina Forst Rossa", price: 4.00 },
+          { id: "hb-piccola", name: "Piccola Spina Hofbräu", price: 2.50 },
+          { id: "hb-media", name: "Media Spina Hofbräu", price: 4.00 },
+          { id: "ichnusa-50", name: "Ichnusa 50cl", price: 4.50 },
+          { id: "ichnusa-33", name: "Ichnusa 33cl", price: 3.00 },
+          { id: "franziskaner", name: "Franziskaner Weissbier", price: 4.50 },
+          { id: "menabrea", name: "Menabrea", price: 4.50 },
+          { id: "moretti", name: "Moretti", price: 4.50 },
+          { id: "tennents-corona-desperados", name: "Super Tennent's / Corona / Desperados", price: 3.50 },
+          { id: "heineken-becks-bud-ceres", name: "Heineken / Beck's / Bud / Ceres", price: 3.50 },
+          { id: "lowenbrau", name: "Löwenbräu", price: 3.00 }
+        ]
+      },
+      {
+        id: "amari-grappe",
+        title: "Amari, Grappe & Liquori",
+        icon: "🥃",
+        items: [
+          { id: "sambuca-capo-baileys", name: "Sambuca / Amaro del Capo / Baileys", price: 3.50 },
+          { id: "montenegro-fernet-brancamenta", name: "Montenegro / Fernet Branca / Branca Menta", price: 3.50 },
+          { id: "cynar-ramazzotti-vecchia", name: "Cynar / Ramazzotti / Vecchia Romagna", price: 3.50 },
+          { id: "unicum-averna-petrus-braulio", name: "Unicum / Averna / Petrus / Braulio", price: 3.50 },
+          { id: "grappa-bianca-caffo", name: "Grappa Bianca / Caffo (Bianca/Gialla)", price: 4.00 },
+          { id: "grappa-bacio-muse", name: "Grappa Il Bacio delle Muse", price: 4.00 },
+          { id: "grappa-18-lune", name: "Grappa 18 Lune", price: 4.00 },
+          { id: "grappa-poli", name: "Grappa Poli (Bianca/Barricata/Miele/Camomilla)", price: 4.00 },
+          { id: "grappa-limousine", name: "Grappa Limousine / Limousine Riserva", price: 4.00 }
+        ]
+      },
+      {
+        id: "whiskey-rum",
+        title: "Whiskey & Rum",
+        icon: "🥃",
+        items: [
+          { id: "whiskey-jack-wild", name: "Whiskey Jack Daniel's / Wild Turkey", price: 5.00 },
+          { id: "whiskey-honey-glen", name: "Whiskey American Honey / Glen Grant", price: 5.00 },
+          { id: "whiskey-smokehead-ballantines", name: "Whiskey Smokehead / Ballantine's", price: 5.00 },
+          { id: "rum-malibu", name: "Rum Malibù", price: 3.00 },
+          { id: "rum-havana", name: "Rum Havana 3 / Havana Riserva 7", price: 4.50 },
+          { id: "rum-pampero-matusalem", name: "Rum Pampero / Matusalem", price: 4.50 },
+          { id: "rum-zacapa", name: "Rum Zacapa 23", price: 9.00 }
+        ]
+      },
+      {
+        id: "aperitivi",
+        title: "Aperitivi",
+        icon: "🍹",
+        items: [
+          { id: "campari-liscio", name: "Campari liscio", price: 3.00 },
+          { id: "crodino-liscio", name: "Crodino liscio", price: 3.00 },
+          { id: "campari-aranciata", name: "Campari con aranciata", price: 3.50 },
+          { id: "campari-bianco-spina", name: "Campari con bianco spina", price: 3.50 },
+          { id: "campari-prosecco", name: "Campari con prosecco", price: 4.00, badge: "Nuovo prezzo" },
+          { id: "campari-bianco-fermo", name: "Campari con bianco fermo", price: 5.00 },
+          { id: "campari-martini", name: "Campari con Martini", price: 4.00 },
+          { id: "campari-in-due", name: "Campari in due (bianco/aranciata)", price: 5.00 },
+          { id: "crodino-bianco-spina", name: "Crodino con bianco spina", price: 3.50 },
+          { id: "crodino-prosecco", name: "Crodino con prosecco", price: 4.00 },
+          { id: "crodino-bianco-fermo", name: "Crodino con bianco fermo", price: 4.00 },
+          { id: "crodino-martini", name: "Crodino con Martini", price: 4.00 },
+          { id: "martini-bianco", name: "Martini Bianco", price: 3.50 }
+        ]
+      },
+      {
+        id: "spritz",
+        title: "Specialità Spritz",
+        icon: "🍊",
+        items: [
+          { id: "spritz-aperol", name: "Spritz Aperol", price: 5.00 },
+          { id: "spritz-campari", name: "Spritz Campari", price: 5.00 },
+          { id: "spritz-misto", name: "Spritz Misto", price: 5.00 },
+          { id: "spritz-bianco-fermo", name: "Spritz con bianco fermo", price: 5.00 },
+          { id: "spritz-brolettino", name: "Spritz con Brolettino", price: 7.00 }
+        ]
+      },
+      {
+        id: "gin",
+        title: "Selezione Gin Premium",
+        icon: "🍸",
+        items: [
+          { id: "gin-gordons", name: "Gordon's", price: 6.00 },
+          { id: "gin-tanqueray", name: "Tanqueray", price: 6.00 },
+          { id: "gin-mg", name: "Gin MG", price: 6.00 },
+          { id: "gin-bulldog", name: "BullDog", price: 8.00 },
+          { id: "gin-scapegrace", name: "ScapeGrace", price: 8.00 },
+          { id: "gin-ophir", name: "Ophir", price: 8.00 },
+          { id: "gin-malfy-classico", name: "Malfy Classico", price: 8.00 },
+          { id: "gin-malfy-limone", name: "Malfy Limone", price: 8.00 },
+          { id: "gin-malfy-arancia", name: "Malfy Arancia", price: 8.00 },
+          { id: "gin-malfy-pompelmo", name: "Malfy Pompelmo Rosa", price: 8.00 },
+          { id: "gin-cubical", name: "Cubical", price: 9.00 },
+          { id: "gin-cubical-kiss", name: "Cubical Kiss", price: 9.00 },
+          { id: "gin-mare", name: "Gin Mare", price: 10.00 },
+          { id: "gin-hendricks", name: "Hendrick's", price: 10.00 },
+          { id: "gin-monkey-47", name: "Monkey 47", price: 10.00 },
+          { id: "gin-portofino", name: "Portofino", price: 12.00 },
+          { id: "gin-amuerte-green", name: "Amuerte Green", price: 13.00 }
+        ]
+      },
+      {
+        id: "cocktails",
+        title: "Cocktails & Long Drinks",
+        icon: "🍹",
+        items: [
+          { id: "negroni", name: "Negroni", price: 6.00 },
+          { id: "negroni-sbagliato", name: "Negroni Sbagliato", price: 6.00 },
+          { id: "coca-monte", name: "Coca Monte", price: 6.00 },
+          { id: "coca-havana", name: "Coca Havana", price: 6.00 },
+          { id: "coca-malibu", name: "Coca Malibù", price: 6.00 },
+          { id: "long-island", name: "Long Island", price: 6.00 },
+          { id: "sex-on-the-beach", name: "Sex on the Beach", price: 6.00 },
+          { id: "midori-sour", name: "Midori Sour", price: 6.00 },
+          { id: "vodka-lemon-tonic", name: "Vodka Lemon / Tonic", price: 6.00 },
+          { id: "caffe-freddo", name: "Caffè Freddo", price: 2.50 },
+          { id: "caffe-freddo-baileys", name: "Caffè Freddo con Baileys", price: 3.00 }
+        ]
+      }
+    ];
+
     const STORAGE_ORDERS = "barviavai_orders_v1";
     const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("barviavai_orders") : null;
-    if (channel) channel.onmessage = () => refreshViews();
-    window.addEventListener("storage", e => {
-      if (e.key === STORAGE_ORDERS) refreshViews();
-    });
+    const cart = {};
+    let activeCat = "tutti";
 
-    function loadOrders() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_ORDERS) || "[]"); } catch { return []; }
+    function fmtEur(v) {
+      return "€ " + v.toFixed(2).replace(".", ",");
     }
 
-    function saveOrders(orders) {
-      localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
-      if (channel) channel.postMessage("updated");
-      refreshViews();
+    function findSalaByTavolo(t) {
+      for (const [sala, list] of Object.entries(SALE)) {
+        if (list.includes(t)) return sala;
+      }
+      return "SALA TV";
     }
 
-    function statusClass(st) {
-      if (st === "Nuovo") return "st-Nuovo";
-      if (st === "Servito") return "st-Servito";
-      return "st-prep";
+    function togglePicker() {
+      document.getElementById("pickerDrawer").classList.toggle("open");
     }
 
-    function renderRoomsMap() {
-      const orders = loadOrders();
-      const wrap = document.getElementById("roomsGrid");
-      wrap.innerHTML = Object.entries(SALE).map(([sala, tavoli]) => {
-        const cards = tavoli.map(t => {
-          const active = orders.filter(o => o.tavolo === t && o.status !== "Servito");
-          const hasNew = active.some(o => o.status === "Nuovo");
-          const cls = [
-            "table-btn",
-            t === "bancone" ? "wide" : "",
-            active.length ? "has-order" : "",
-            hasNew ? "is-new" : ""
-          ].filter(Boolean).join(" ");
-          const label = t === "bancone" ? "BANCONE" : `TAVOLO ${t}`;
-          const sub = active.length
-            ? `${active.length} ${active.length === 1 ? "ordine" : "ordini"} · € ${active.reduce((s, o) => s + o.total, 0).toFixed(2)}`
-            : "Libero";
-          return `
-            <button class="${cls}" onclick="openTableModal('${sala}', '${t}')">
-              <span class="dot"></span>
-              ${label}
-              <span class="table-sub">${sub}</span>
-            </button>
-          `;
-        }).join("");
-
-        return `
-          <div class="room-card">
-            <div class="room-head"><h3>${sala}</h3></div>
-            <div class="tables-grid">${cards}</div>
-          </div>
-        `;
-      }).join("");
+    function syncTavoli(preferred) {
+      const sala = document.getElementById("salaSelect").value;
+      const sel = document.getElementById("tavoloSelect");
+      sel.innerHTML = "";
+      SALE[sala].forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t === "bancone" ? "Bancone" : `Tavolo ${t}`;
+        sel.appendChild(opt);
+      });
+      if (preferred && SALE[sala].includes(preferred)) sel.value = preferred;
+      updatePill();
     }
 
-    function renderStaffOrders() {
-      const orders = loadOrders();
-      const wrap = document.getElementById("staffOrdersList");
-      if (!orders.length) {
-        wrap.innerHTML = "<div class='box'>Nessun ordine al momento.</div>";
+    function updatePill() {
+      const sala = document.getElementById("salaSelect").value;
+      const t = document.getElementById("tavoloSelect").value;
+      document.getElementById("tablePillText").textContent =
+        t === "bancone" ? "BANCONE" : `${sala} · Tavolo ${t}`;
+    }
+
+    function renderCats() {
+      const bar = document.getElementById("catBar");
+      const tabs = [{ id: "tutti", title: "Tutto" }, ...SECTIONS.map(s => ({ id: s.id, title: s.title }))];
+      bar.innerHTML = tabs.map(c =>
+        `<button class="cat-btn ${c.id === activeCat ? "active" : ""}" type="button" onclick="setCat('${c.id}')">${c.title}</button>`
+      ).join("");
+    }
+
+    function setCat(id) {
+      activeCat = id;
+      renderCats();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const wrap = document.getElementById("menuSections");
+      const visibleSections = SECTIONS
+        .filter(s => activeCat === "tutti" || s.id === activeCat)
+        .map(s => ({
+          ...s,
+          filtered: s.items.filter(i => !q || i.name.toLowerCase().includes(q) || s.title.toLowerCase().includes(q))
+        }))
+        .filter(s => s.filtered.length > 0);
+
+      if (!visibleSections.length) {
+        wrap.innerHTML = `<div class="note-card">Nessun prodotto trovato per "${q}".</div>`;
+        updateCartBar();
         return;
       }
-      wrap.innerHTML = orders.map(o => `
-        <div class="order-card">
-          <div class="row">
-            <strong>${o.sala} · ${o.tavolo === "bancone" ? "Bancone" : "Tavolo " + o.tavolo} <span style="color:var(--muted); font-weight:500;">${o.time || ""}</span></strong>
-            <span class="badge ${statusClass(o.status)}">${o.status}</span>
-          </div>
-          <ul>${o.items.map(i => `<li>${i.qty}× ${i.name}</li>`).join("")}</ul>
-          ${o.note ? `<div style="font-size:13px; color:var(--muted);">Note: ${o.note}</div>` : ""}
-          <div class="row" style="margin-top:10px;">
-            <strong>€ ${o.total.toFixed(2)}</strong>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-soft" onclick="setStatus(${o.id}, 'In preparazione')">In prep.</button>
-              <button class="btn btn-ok" onclick="setStatus(${o.id}, 'Servito')">Servito</button>
-            </div>
-          </div>
+
+      wrap.innerHTML = visibleSections.map(sec => `
+        <div class="section-head">
+          <div class="section-title"><span>${sec.icon}</span><span>${sec.title}</span></div>
+          <span class="count-pill">${sec.filtered.length}</span>
         </div>
-      `).join("");
-    }
-
-    function openTableModal(sala, tavolo) {
-      const orders = loadOrders().filter(o => o.tavolo === tavolo);
-      document.getElementById("modalSala").textContent = sala;
-      document.getElementById("modalTitle").textContent = tavolo === "bancone" ? "Bancone" : `Tavolo ${tavolo}`;
-      const body = document.getElementById("modalBody");
-
-      if (!orders.length) {
-        body.innerHTML = "<div class='box' style='margin:0;'>Nessun ordine registrato per questo tavolo.</div>";
-      } else {
-        body.innerHTML = orders.map(o => `
-          <div class="order-card">
-            <div class="row">
-              <strong>Ordine ${o.time || ""}</strong>
-              <span class="badge ${statusClass(o.status)}">${o.status}</span>
-            </div>
-            <ul>${o.items.map(i => `<li>${i.qty}× ${i.name} — € ${(i.qty * i.price).toFixed(2)}</li>`).join("")}</ul>
-            ${o.note ? `<div style="font-size:13px; color:var(--muted);">Note: ${o.note}</div>` : ""}
-            <div class="row" style="margin-top:10px;">
-              <strong>Totale: € ${o.total.toFixed(2)}</strong>
-              <div style="display:flex; gap:6px;">
-                <button class="btn btn-soft" onclick="setStatus(${o.id}, 'In preparazione'); openTableModal('${sala}', '${tavolo}')">In prep.</button>
-                <button class="btn btn-ok" onclick="setStatus(${o.id}, 'Servito'); openTableModal('${sala}', '${tavolo}')">Servito</button>
-              </div>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      document.getElementById("tableModalBackdrop").classList.add("open");
-    }
-
-    function closeTableModal(ev) {
-      if (!ev || ev.target.id === "tableModalBackdrop") {
-        document.getElementById("tableModalBackdrop").classList.remove("open");
-      }
-    }
-
-    function setStatus(id, status) {
-      saveOrders(loadOrders().map(o => o.id === id ? { ...o, status } : o));
-    }
-
-    function clearServed() {
-      saveOrders(loadOrders().filter(o => o.status !== "Servito"));
-    }
-
-    function getDefaultBaseUrl() {
-      if (location.protocol.startsWith("http")) {
-        return location.origin + location.pathname.replace(/[^/]*$/, "");
-      }
-      return "https://barviavai-menu.github.io/barviavai-menu/";
-    }
-
-    function renderQR() {
-      let base = (document.getElementById("qrBaseUrl").value || "").trim() || getDefaultBaseUrl();
-      if (!base.endsWith("/")) base += "/";
-      const out = document.getElementById("qrOutput");
-      out.innerHTML = Object.entries(SALE).map(([sala, tavoli]) => `
-        <h3 style="margin:18px 0 10px;">${sala}</h3>
-        <div class="qr-grid">
-          ${tavoli.map(t => {
-            const target = `${base}menu.html?tavolo=${encodeURIComponent(t)}`;
-            const src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=6&data=${encodeURIComponent(target)}`;
+        <div class="menu-card">
+          ${sec.filtered.map(item => {
+            const qty = cart[item.id] || 0;
             return `
-              <div class="qr-card">
-                <div style="font-size:11px; font-weight:800; color:var(--accent);">BAR VIA VAI</div>
-                <div style="font-size:11px; font-weight:700; color:var(--muted); margin-top:2px;">${sala}</div>
-                <div style="font-size:22px; font-weight:900; margin:4px 0 6px;">${t === "bancone" ? "BANCONE" : "TAVOLO " + t}</div>
-                <img src="${src}" alt="QR ${t}" loading="eager" />
-                <div style="font-size:12px; font-weight:700; color:var(--muted);">Inquadra per ordinare</div>
+              <div class="menu-row">
+                <div>
+                  <div class="item-name">
+                    <span>${item.name}</span>
+                    ${item.badge ? `<span class="badge-new">${item.badge}</span>` : ""}
+                  </div>
+                  <div class="item-price">${fmtEur(item.price)}</div>
+                </div>
+                <div class="qty-box">
+                  <button class="qty-btn" type="button" onclick="changeQty('${item.id}', -1)">−</button>
+                  <span class="qty-val">${qty}</span>
+                  <button class="qty-btn plus" type="button" onclick="changeQty('${item.id}', 1)">+</button>
+                </div>
               </div>
             `;
           }).join("")}
         </div>
       `).join("");
+      updateCartBar();
     }
 
-    function switchTab(tab) {
-      const map = { rooms: "Rooms", staff: "Staff", qr: "QR" };
-      Object.entries(map).forEach(([k, s]) => {
-        document.getElementById("panel" + s).classList.toggle("active", k === tab);
-        document.getElementById("tab" + s).classList.toggle("active", k === tab);
-      });
-      if (tab === "rooms") renderRoomsMap();
-      if (tab === "staff") renderStaffOrders();
-      if (tab === "qr") renderQR();
+    function changeQty(id, delta) {
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      if (cart[id] === 0) delete cart[id];
+      renderMenu();
     }
 
-    function refreshViews() {
-      renderRoomsMap();
-      renderStaffOrders();
+    function getCartItems() {
+      const all = SECTIONS.flatMap(s => s.items);
+      return all.filter(m => cart[m.id]).map(m => ({ ...m, qty: cart[m.id] }));
     }
 
-    document.getElementById("qrBaseUrl").value = getDefaultBaseUrl();
-    refreshViews();
-    if (new URLSearchParams(location.search).get("staff") === "1") switchTab("staff");
+    function updateCartBar() {
+      const items = getCartItems();
+      const count = items.reduce((s, i) => s + i.qty, 0);
+      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+      document.getElementById("cartSummary").textContent = `${count} articoli — ${fmtEur(total)}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function submitOrder() {
+      const items = getCartItems();
+      if (!items.length) return showToast("Aggiungi almeno un prodotto.");
+      const order = {
+        id: Date.now(),
+        time: new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }),
+        sala: document.getElementById("salaSelect").value,
+        tavolo: document.getElementById("tavoloSelect").value,
+        note: document.getElementById("noteInput").value.trim(),
+        items,
+        total: items.reduce((s, i) => s + i.qty * i.price, 0),
+        status: "Nuovo"
+      };
+      let orders = [];
+      try { orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS) || "[]"); } catch {}
+      orders.unshift(order);
+      localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
+      if (channel) channel.postMessage("updated");
+
+      Object.keys(cart).forEach(k => delete cart[k]);
+      document.getElementById("noteInput").value = "";
+      renderMenu();
+      showToast("Comanda inviata al bar!");
+    }
+
+    function sendWhatsApp() {
+      const items = getCartItems();
+      if (!items.length) return showToast("Aggiungi almeno un prodotto.");
+      const sala = document.getElementById("salaSelect").value;
+      const tavolo = document.getElementById("tavoloSelect").value;
+      const note = document.getElementById("noteInput").value.trim();
+      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+      const lines = [
+        `BAR VIA VAI — ${sala} (${tavolo === "bancone" ? "Bancone" : "Tavolo " + tavolo})`,
+        ...items.map(i => `- ${i.qty}× ${i.name} (${fmtEur(i.qty * i.price)})`),
+        `Totale: ${fmtEur(total)}`,
+        note ? `Note: ${note}` : ""
+      ].filter(Boolean);
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+    }
+
+    const params = new URLSearchParams(location.search);
+    const tParam = params.get("tavolo") || "1";
+    document.getElementById("salaSelect").value = findSalaByTavolo(tParam);
+    syncTavoli(tParam);
+    renderCats();
+    renderMenu();
   </script>
 </body>
 </html>
