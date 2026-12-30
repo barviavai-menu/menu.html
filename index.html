@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BAR VIA VAI — Sale & Area Staff</title>
+  <style>
+    :root {
+      --bg:#f5f2ec; --card:#ffffff; --ink:#1c1917; --muted:#6b655e;
+      --accent:#b45309; --accent-dark:#78350f; --gold:#fef3c7; --border:#e6e0d6;
+      --ok:#15803d; --new:#991b1b;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+
+    header {
+      position:sticky; top:0; z-index:20;
+      background:linear-gradient(135deg, #1c1917 0%, #292524 100%);
+      color:#fff; padding:14px 16px; border-bottom:3px solid var(--accent);
+    }
+    .top-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; max-width:1080px; margin:0 auto; }
+    .brand { font-weight:900; letter-spacing:1.4px; font-size:19px; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .tab-btn {
+      padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.16);
+      font-weight:700; font-size:13px; cursor:pointer; background:transparent; color:#e7e5e4;
+    }
+    .tab-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+    main { max-width:1080px; margin:18px auto; padding:0 14px 60px; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+
+    .box {
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      padding:16px; box-shadow:0 4px 16px rgba(28,25,23,.05); margin-bottom:14px;
+    }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .btn {
+      padding:9px 14px; border-radius:11px; border:0; font-weight:800;
+      font-size:13px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;
+    }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-soft { background:#efece6; color:var(--ink); }
+    .btn-ok { background:var(--ok); color:#fff; }
+
+    .badge { display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; }
+    .st-Nuovo { background:#fee2e2; color:var(--new); }
+    .st-prep { background:var(--gold); color:var(--accent-dark); }
+    .st-Servito { background:#dcfce7; color:var(--ok); }
+
+    /* Mappa sale interattiva */
+    .rooms-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
+    .room-card {
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      padding:16px; box-shadow:0 2px 10px rgba(28,25,23,.04);
+    }
+    .room-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .room-head h3 { margin:0; font-size:16px; letter-spacing:.5px; }
+    .tables-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+    .table-btn {
+      position:relative; border:2px solid var(--border); background:#faf9f7; color:var(--ink);
+      border-radius:14px; padding:14px 8px; cursor:pointer; text-align:center;
+      font-weight:900; font-size:18px; transition:transform .12s, border-color .12s, background .12s;
+    }
+    .table-btn:hover { transform:translateY(-2px); border-color:var(--accent); }
+    .table-btn.wide { grid-column:span 3; font-size:15px; }
+    .table-btn.has-order { background:#fffbeb; border-color:var(--accent); }
+    .table-btn.is-new { background:#fef2f2; border-color:var(--new); }
+    .table-sub { display:block; font-size:11px; font-weight:700; color:var(--muted); margin-top:4px; }
+    .dot {
+      position:absolute; top:7px; right:7px; width:10px; height:10px; border-radius:50%;
+      display:none;
+    }
+    .table-btn.has-order .dot { display:block; background:var(--accent); }
+    .table-btn.is-new .dot { display:block; background:var(--new); }
+
+    /* Lista Area Staff */
+    .order-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; }
+    .order-card ul { margin:8px 0; padding-left:18px; }
+
+    /* Modale dettaglio tavolo */
+    .backdrop {
+      position:fixed; inset:0; background:rgba(28,25,23,.55); z-index:40;
+      display:none; align-items:flex-end; justify-content:center; padding:12px;
+    }
+    .backdrop.open { display:flex; }
+    .modal {
+      width:100%; max-width:620px; max-height:85vh; overflow:auto;
+      background:#fff; border-radius:20px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,.28);
+    }
+
+    /* QR Stampa */
+    .qr-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; width:100%; margin-top:10px; }
+    .qr-toolbar input { flex:1; min-width:240px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); font-size:14px; }
+    .qr-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+    @media (max-width:720px) { .qr-grid { grid-template-columns:repeat(2, 1fr); } }
+    @media (max-width:460px) { .qr-grid { grid-template-columns:1fr; } }
+    .qr-card {
+      background:#fff; border:2px dashed #78716c; border-radius:12px;
+      padding:12px; text-align:center; break-inside:avoid; page-break-inside:avoid;
+    }
+    .qr-card img { width:165px; height:165px; object-fit:contain; display:block; margin:8px auto; }
+
+    @media print {
+      @page { size:A4 portrait; margin:10mm; }
+      body { background:#fff; }
+      header, .no-print, #panelRooms, #panelStaff, .backdrop { display:none !important; }
+      main { max-width:none; margin:0; padding:0; }
+      #panelQR { display:block !important; }
+      .qr-grid { grid-template-columns:repeat(3, 1fr); gap:9px; }
+      .qr-card { padding:9px; border-radius:8px; }
+      .qr-card img { width:145px; height:145px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand">BAR VIA VAI</div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabRooms" onclick="switchTab('rooms')">Sale</button>
+        <button class="tab-btn" id="tabStaff" onclick="switchTab('staff')">Area Staff</button>
+        <button class="tab-btn" id="tabQR" onclick="switchTab('qr')">QR Stampa</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SALE: Mappa interattiva dei tavoli -->
+    <section class="panel active" id="panelRooms">
+      <div class="box row">
+        <div>
+          <h2 style="margin:0 0 4px;">Mappa Sale & Comande al Tavolo</h2>
+          <div style="font-size:13px; color:var(--muted);">Tocca un tavolo per vedere l'ordine attivo, le note e aggiornare lo stato.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px; font-weight:700;">
+          <span class="badge st-Nuovo">Nuovo ordine</span>
+          <span class="badge st-prep">In preparazione</span>
+          <span class="badge" style="background:#efece6; color:var(--muted);">Libero</span>
+        </div>
+      </div>
+      <div class="rooms-grid" id="roomsGrid"></div>
+    </section>
+
+    <!-- AREA STAFF: Solo ordini ricevuti -->
+    <section class="panel" id="panelStaff">
+      <div class="box row">
+        <div>
+          <h2 style="margin:0 0 4px;">Area Staff — Ordini</h2>
+          <div style="font-size:13px; color:var(--muted);">Solo comande in arrivo (nessun menu).</div>
+        </div>
+        <button class="btn btn-soft" onclick="clearServed()">Svuota serviti</button>
+      </div>
+      <div id="staffOrdersList"></div>
+    </section>
+
+    <!-- QR STAMPA -->
+    <section class="panel" id="panelQR">
+      <div class="box no-print">
+        <div class="row">
+          <div>
+            <h2 style="margin:0 0 4px;">QR Code Tavoli (17 + Bancone)</h2>
+            <div style="font-size:13px; color:var(--muted);">Ogni QR apre <strong>menu.html</strong> già sul tavolo corrispondente.</div>
+          </div>
+          <button class="btn btn-primary" onclick="window.print()">Stampa PDF A4</button>
+        </div>
+        <div class="qr-toolbar">
+          <input id="qrBaseUrl" type="url" />
+          <button class="btn btn-soft" onclick="renderQR()">Aggiorna QR</button>
+        </div>
+      </div>
+      <div id="qrOutput"></div>
+    </section>
+  </main>
+
+  <!-- Modale dettaglio ordine del tavolo cliccato -->
+  <div class="backdrop" id="tableModalBackdrop" onclick="closeTableModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <div style="font-size:12px; font-weight:800; color:var(--accent);" id="modalSala">SALA</div>
+          <h2 style="margin:2px 0 0;" id="modalTitle">Tavolo</h2>
+        </div>
+        <button class="btn btn-soft" onclick="closeTableModal()">Chiudi</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const SALE = {
+      "SALA TV": ["1", "2", "3", "4"],
+      "SALA BIANCA": ["5", "6", "7", "8"],
+      "SALA FUMO": ["9", "10", "11", "12", "13", "14", "15", "16", "17"],
+      "BANCONE": ["bancone"]
+    };
+
+    const STORAGE_ORDERS = "barviavai_orders_v1";
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("barviavai_orders") : null;
+    if (channel) channel.onmessage = () => refreshViews();
+    window.addEventListener("storage", e => {
+      if (e.key === STORAGE_ORDERS) refreshViews();
+    });
+
+    function loadOrders() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_ORDERS) || "[]"); } catch { return []; }
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
+      if (channel) channel.postMessage("updated");
+      refreshViews();
+    }
+
+    function statusClass(st) {
+      if (st === "Nuovo") return "st-Nuovo";
+      if (st === "Servito") return "st-Servito";
+      return "st-prep";
+    }
+
+    function renderRoomsMap() {
+      const orders = loadOrders();
+      const wrap = document.getElementById("roomsGrid");
+      wrap.innerHTML = Object.entries(SALE).map(([sala, tavoli]) => {
+        const cards = tavoli.map(t => {
+          const active = orders.filter(o => o.tavolo === t && o.status !== "Servito");
+          const hasNew = active.some(o => o.status === "Nuovo");
+          const cls = [
+            "table-btn",
+            t === "bancone" ? "wide" : "",
+            active.length ? "has-order" : "",
+            hasNew ? "is-new" : ""
+          ].filter(Boolean).join(" ");
+          const label = t === "bancone" ? "BANCONE" : `TAVOLO ${t}`;
+          const sub = active.length
+            ? `${active.length} ${active.length === 1 ? "ordine" : "ordini"} · € ${active.reduce((s, o) => s + o.total, 0).toFixed(2)}`
+            : "Libero";
+          return `
+            <button class="${cls}" onclick="openTableModal('${sala}', '${t}')">
+              <span class="dot"></span>
+              ${label}
+              <span class="table-sub">${sub}</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="room-card">
+            <div class="room-head"><h3>${sala}</h3></div>
+            <div class="tables-grid">${cards}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStaffOrders() {
+      const orders = loadOrders();
+      const wrap = document.getElementById("staffOrdersList");
+      if (!orders.length) {
+        wrap.innerHTML = "<div class='box'>Nessun ordine al momento.</div>";
+        return;
+      }
+      wrap.innerHTML = orders.map(o => `
+        <div class="order-card">
+          <div class="row">
+            <strong>${o.sala} · ${o.tavolo === "bancone" ? "Bancone" : "Tavolo " + o.tavolo} <span style="color:var(--muted); font-weight:500;">${o.time || ""}</span></strong>
+            <span class="badge ${statusClass(o.status)}">${o.status}</span>
+          </div>
+          <ul>${o.items.map(i => `<li>${i.qty}× ${i.name}</li>`).join("")}</ul>
+          ${o.note ? `<div style="font-size:13px; color:var(--muted);">Note: ${o.note}</div>` : ""}
+          <div class="row" style="margin-top:10px;">
+            <strong>€ ${o.total.toFixed(2)}</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-soft" onclick="setStatus(${o.id}, 'In preparazione')">In prep.</button>
+              <button class="btn btn-ok" onclick="setStatus(${o.id}, 'Servito')">Servito</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openTableModal(sala, tavolo) {
+      const orders = loadOrders().filter(o => o.tavolo === tavolo);
+      document.getElementById("modalSala").textContent = sala;
+      document.getElementById("modalTitle").textContent = tavolo === "bancone" ? "Bancone" : `Tavolo ${tavolo}`;
+      const body = document.getElementById("modalBody");
+
+      if (!orders.length) {
+        body.innerHTML = "<div class='box' style='margin:0;'>Nessun ordine registrato per questo tavolo.</div>";
+      } else {
+        body.innerHTML = orders.map(o => `
+          <div class="order-card">
+            <div class="row">
+              <strong>Ordine ${o.time || ""}</strong>
+              <span class="badge ${statusClass(o.status)}">${o.status}</span>
+            </div>
+            <ul>${o.items.map(i => `<li>${i.qty}× ${i.name} — € ${(i.qty * i.price).toFixed(2)}</li>`).join("")}</ul>
+            ${o.note ? `<div style="font-size:13px; color:var(--muted);">Note: ${o.note}</div>` : ""}
+            <div class="row" style="margin-top:10px;">
+              <strong>Totale: € ${o.total.toFixed(2)}</strong>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-soft" onclick="setStatus(${o.id}, 'In preparazione'); openTableModal('${sala}', '${tavolo}')">In prep.</button>
+                <button class="btn btn-ok" onclick="setStatus(${o.id}, 'Servito'); openTableModal('${sala}', '${tavolo}')">Servito</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("tableModalBackdrop").classList.add("open");
+    }
+
+    function closeTableModal(ev) {
+      if (!ev || ev.target.id === "tableModalBackdrop") {
+        document.getElementById("tableModalBackdrop").classList.remove("open");
+      }
+    }
+
+    function setStatus(id, status) {
+      saveOrders(loadOrders().map(o => o.id === id ? { ...o, status } : o));
+    }
+
+    function clearServed() {
+      saveOrders(loadOrders().filter(o => o.status !== "Servito"));
+    }
+
+    function getDefaultBaseUrl() {
+      if (location.protocol.startsWith("http")) {
+        return location.origin + location.pathname.replace(/[^/]*$/, "");
+      }
+      return "https://barviavai-menu.github.io/barviavai-menu/";
+    }
+
+    function renderQR() {
+      let base = (document.getElementById("qrBaseUrl").value || "").trim() || getDefaultBaseUrl();
+      if (!base.endsWith("/")) base += "/";
+      const out = document.getElementById("qrOutput");
+      out.innerHTML = Object.entries(SALE).map(([sala, tavoli]) => `
+        <h3 style="margin:18px 0 10px;">${sala}</h3>
+        <div class="qr-grid">
+          ${tavoli.map(t => {
+            const target = `${base}menu.html?tavolo=${encodeURIComponent(t)}`;
+            const src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=6&data=${encodeURIComponent(target)}`;
+            return `
+              <div class="qr-card">
+                <div style="font-size:11px; font-weight:800; color:var(--accent);">BAR VIA VAI</div>
+                <div style="font-size:11px; font-weight:700; color:var(--muted); margin-top:2px;">${sala}</div>
+                <div style="font-size:22px; font-weight:900; margin:4px 0 6px;">${t === "bancone" ? "BANCONE" : "TAVOLO " + t}</div>
+                <img src="${src}" alt="QR ${t}" loading="eager" />
+                <div style="font-size:12px; font-weight:700; color:var(--muted);">Inquadra per ordinare</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      const map = { rooms: "Rooms", staff: "Staff", qr: "QR" };
+      Object.entries(map).forEach(([k, s]) => {
+        document.getElementById("panel" + s).classList.toggle("active", k === tab);
+        document.getElementById("tab" + s).classList.toggle("active", k === tab);
+      });
+      if (tab === "rooms") renderRoomsMap();
+      if (tab === "staff") renderStaffOrders();
+      if (tab === "qr") renderQR();
+    }
+
+    function refreshViews() {
+      renderRoomsMap();
+      renderStaffOrders();
+    }
+
+    document.getElementById("qrBaseUrl").value = getDefaultBaseUrl();
+    refreshViews();
+    if (new URLSearchParams(location.search).get("staff") === "1") switchTab("staff");
+  </script>
+</body>
+</html>
