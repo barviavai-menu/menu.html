@@ -6,24 +6,98 @@
   <title>BAR VIA VAI — Menu Digitale</title>
   <style>
     :root {
-      --bg: #FAF6F0;
-      --card: #FFFFFF;
-      --espresso: #3B2314;
-      --espresso-dark: #26150B;
-      --oro: #C59B27;
-      --oro-soft: #F4ECDA;
-      --campari: #B8332A;
-      --bordo: #E8DFD3;
+      --bg-1: #FBF7F2;
+      --bg-2: #F1E5D3;
+      --card: rgba(255, 255, 255, 0.94);
+      --espresso: #2B180E;
+      --espresso-mid: #5A2E18;
+      --oro: #D4A437;
+      --oro-bright: #F3D078;
+      --campari: #C83228;
+      --bordo: rgba(88, 52, 28, 0.14);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--espresso); }
-    header { background: var(--espresso); color: var(--bg); padding: 18px 16px; text-align: center; }
-    h1 { margin: 0; font-size: 26px; letter-spacing: .12em; }
-    .info { margin-top: 6px; font-size: 12px; line-height: 1.45; color: #F4ECDA; opacity: .95; }
-    .info a { color: var(--oro); text-decoration: none; font-weight: 700; }
-    .pill { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: var(--espresso-dark); border: 1px solid var(--oro); font-size: 13px; font-weight: 700; }
-    main { max-width: 760px; margin: 0 auto; padding: 16px 16px 115px; }
-    .search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--bordo); background: #fff; font-size: 15px; margin-bottom: 10px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #FFFDF9 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+      color: var(--espresso);
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #1B0E08 0%, #4A2212 52%, #7A2B1D 100%);
+      color: #FFF9F0;
+      padding: 22px 16px 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(27, 14, 8, 0.25);
+      border-bottom: 1px solid rgba(243, 208, 120, 0.35);
+    }
+    .logo-wrap {
+      width: 152px;
+      height: 152px;
+      margin: 0 auto 10px;
+      padding: 8px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(246,236,216,0.92));
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(212,164,55,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.1em;
+      font-weight: 900;
+    }
+    .info {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(255, 249, 240, 0.92);
+    }
+    .info a { color: var(--oro-bright); text-decoration: none; font-weight: 700; }
+    .top-nav {
+      display: inline-flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .top-nav button {
+      border: 1px solid rgba(243, 208, 120, 0.6);
+      background: rgba(27, 14, 8, 0.45);
+      color: #FFF9F0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .top-nav button.active {
+      background: linear-gradient(135deg, #FFE29A 0%, #E0B23E 100%);
+      color: #241208;
+      border-color: transparent;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 16px 16px 124px; }
+    .search {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--bordo);
+      background: rgba(255,255,255,0.95);
+      font-size: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(43,24,14,0.06);
+      outline: none;
+    }
+    .search:focus { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(212,164,55,0.22); }
     .cats {
       position: sticky;
       top: 0;
@@ -31,8 +105,8 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 8px 2px 12px;
-      background: var(--bg);
+      padding: 10px 4px 12px;
+      background: linear-gradient(180deg, rgba(251,247,242,0.96) 75%, rgba(251,247,242,0));
       scrollbar-width: none;
     }
     .cats::-webkit-scrollbar { display: none; }
@@ -41,60 +115,174 @@
       border: 1px solid var(--bordo);
       background: #fff;
       color: var(--espresso);
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(43,24,14,0.05);
     }
     .cat-btn.active {
-      background: var(--espresso);
-      color: var(--bg);
-      border-color: var(--espresso);
+      background: linear-gradient(135deg, var(--espresso) 0%, var(--campari) 140%);
+      color: #FFF9F0;
+      border-color: transparent;
     }
-    section { background: var(--card); border: 1px solid var(--bordo); border-radius: 16px; margin-bottom: 16px; overflow: hidden; }
-    section h2 { margin: 0; padding: 12px 16px; background: var(--oro-soft); font-size: 17px; border-bottom: 1px solid var(--bordo); display: flex; justify-content: space-between; align-items: center; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--bordo);
+      border-radius: 20px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(43,24,14,0.07);
+    }
+    section h2 {
+      margin: 0;
+      padding: 13px 16px;
+      background: linear-gradient(90deg, #F7ECD6 0%, #FDECE6 100%);
+      font-size: 17px;
+      border-bottom: 1px solid var(--bordo);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     section h2 span { font-size: 12px; font-weight: 700; opacity: .7; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--bordo); }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--bordo);
+    }
     .row:last-child { border-bottom: 0; }
-    .badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--campari); color: #fff; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .price { font-size: 13px; font-weight: 700; color: var(--espresso-mid); margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--campari), #E05A2B);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
     .qty { display: flex; align-items: center; gap: 8px; }
-    .qty button { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--bordo); background: var(--bg); font-weight: 800; font-size: 16px; cursor: pointer; }
-    .qty button.plus { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
-    .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--espresso-dark); color: var(--bg); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .send { background: var(--oro); color: var(--espresso-dark); border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .qty button {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--bordo);
+      background: #FFFDF9;
+      font-weight: 800;
+      font-size: 17px;
+      cursor: pointer;
+    }
+    .qty button.plus {
+      background: linear-gradient(135deg, var(--espresso), var(--espresso-mid));
+      color: #FFF9F0;
+      border-color: transparent;
+    }
+    textarea {
+      width: 100%;
+      border: 1px solid var(--bordo);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: inherit;
+      margin-top: 8px;
+      background: rgba(255,255,255,0.95);
+    }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .qr-card {
+      background: #fff;
+      border: 1px solid var(--bordo);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(43,24,14,0.06);
+    }
+    .qr-card img { width: 124px; height: 124px; object-fit: contain; margin: 8px auto; display: block; }
+    .bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-width: 760px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #1B0E08 0%, #4A2212 58%, #7A2B1D 100%);
+      color: #FFF9F0;
+      padding: 12px 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(243, 208, 120, 0.55);
+      box-shadow: 0 14px 32px rgba(27, 14, 8, 0.38);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 25;
+    }
+    .send {
+      background: linear-gradient(135deg, #FFE29A 0%, #E0B23E 52%, #B8841E 100%);
+      color: #241208;
+      border: 1px solid rgba(255, 244, 204, 0.7);
+      border-radius: 16px;
+      padding: 13px 20px;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(224, 178, 62, 0.35);
+      cursor: pointer;
+    }
     .send:disabled { opacity: .6; cursor: wait; }
-    textarea { width: 100%; border: 1px solid var(--bordo); border-radius: 12px; padding: 10px; font-family: inherit; margin-top: 8px; }
     .empty { text-align: center; padding: 28px 16px; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; opacity: .75; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header>
+    <div class="logo-wrap">
+      <img src="./logo-bar-via-vai.png" alt="Logo Bar Via Vai" />
+    </div>
     <h1>BAR VIA VAI</h1>
     <div class="info">
-       Via SS. MM. Gervasio e Protasio, 51, 25030 Roccafranca BS<br />
-       • Tel. <a href="tel:0307091044">030 709 1044</a>
+      Via Santissimi, Via SS. MM. Gervasio e Protasio, 51, 25030 Roccafranca BS<br />
+      Tel. <a href="tel:0307091044">030 709 1044</a>
     </div>
-    <div id="tablePill" class="pill">Seleziona tavolo</div>
+    <div class="top-nav" role="tablist">
+      <button id="btnTabMenu" class="active" type="button">Menu</button>
+      <button id="btnTabQr" type="button">QR Tavoli</button>
+    </div>
   </header>
-  <main>
+
+  <main id="viewMenu">
     <input id="search" class="search" type="search" placeholder="Cerca caffè, spritz, gin, vini, birre..." />
     <div id="catBar" class="cats" aria-label="Categorie menu"></div>
     <div id="menuBox"></div>
     <label style="font-size:12px;font-weight:700;text-transform:uppercase;opacity:.75;">Note per il bar</label>
     <textarea id="notes" rows="2" placeholder="Es. poco ghiaccio, senza limone..."></textarea>
   </main>
+
+  <main id="viewQr" class="hidden">
+    <div id="qrBox" class="qr-grid"></div>
+  </main>
+
   <div class="bar">
     <div>
-      <div id="sumCount" style="font-size:12px;color:var(--oro);font-weight:700;">0 articoli</div>
-      <div id="sumTotal" style="font-size:18px;font-weight:800;">€ 0,00</div>
+      <div id="sumCount" style="font-size:12px;color:var(--oro-bright);font-weight:700;">0 articoli</div>
+      <div id="sumTotal" style="font-size:18px;font-weight:900;">€ 0,00</div>
     </div>
-    <button id="sendBtn" class="send" type="button">Invia Ordine al Bar</button>
+    <button id="sendBtn" class="send" type="button">INVIA ORDINE BAR</button>
   </div>
 
   <script>
     const DB_ORDERS_URL = 'https://bar-via-vai-comande-default-rtdb.europe-west1.firebasedatabase.app/bar_via_vai/orders.json';
+    const MENU_URL = 'https://barviavai-menu.github.io/menu.html/';
     const ROOMS = [
       { name: 'SALA TV', tables: ['1', '2', '3', '4'] },
       { name: 'SALA BIANCA', tables: ['5', '6', '7', '8'] },
@@ -239,7 +427,7 @@
     MENU.forEach((c) => c.items.forEach((i) => { byId[i.id] = i; }));
 
     function labelTable(param) {
-      if (!param) return 'Tavolo non impostato';
+      if (!param) return 'Bancone';
       if (param.toLowerCase() === 'bancone') return 'Bancone';
       for (const r of ROOMS) {
         if (r.tables.includes(param)) return `${r.name} • Tavolo ${param}`;
@@ -249,7 +437,6 @@
 
     const tavoloParam = new URLSearchParams(window.location.search).get('tavolo') || '';
     const tableLabel = labelTable(tavoloParam);
-    document.getElementById('tablePill').textContent = tableLabel;
 
     let cart = {};
     let query = '';
@@ -267,7 +454,7 @@
       activeCat = name;
       renderCats();
       render();
-      window.scrollTo({ top: document.querySelector('main').offsetTop - 8, behavior: 'smooth' });
+      window.scrollTo({ top: document.getElementById('viewMenu').offsetTop - 8, behavior: 'smooth' });
     };
 
     function render() {
@@ -282,7 +469,7 @@
             ${items.map((i) => {
               const n = cart[i.id] || 0;
               return `<div class="row">
-                <div><strong>${i.name}</strong>${i.badge ? `<span class="badge">${i.badge}</span>` : ''}<div style="font-size:13px;opacity:.75;">${euro(i.price)}</div></div>
+                <div><strong>${i.name}</strong>${i.badge ? `<span class="badge">${i.badge}</span>` : ''}<div class="price">${euro(i.price)}</div></div>
                 <div class="qty"><button type="button" onclick="chg('${i.id}',-1)">−</button><span>${n}</span><button class="plus" type="button" onclick="chg('${i.id}',1)">+</button></div>
               </div>`;
             }).join('')}
@@ -297,6 +484,38 @@
       document.getElementById('sumCount').textContent = `${count} articoli`;
       document.getElementById('sumTotal').textContent = euro(total);
     }
+
+    function renderQr() {
+      const targets = [
+        ...ROOMS.flatMap((r) => r.tables.map((t) => ({ sala: r.name, label: `Tavolo ${t}`, val: t }))),
+        { sala: 'BANCONE', label: 'Bancone', val: 'bancone' }
+      ];
+      document.getElementById('qrBox').innerHTML = targets.map((x) => {
+        const url = `${MENU_URL}?tavolo=${encodeURIComponent(x.val)}`;
+        const src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+        return `
+          <div class="qr-card">
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--oro);">${x.sala}</div>
+            <img src="${src}" alt="QR ${x.label}" />
+            <div style="font-weight:800;color:var(--campari);">${x.label}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('btnTabMenu').onclick = () => {
+      document.getElementById('viewMenu').classList.remove('hidden');
+      document.getElementById('viewQr').classList.add('hidden');
+      document.getElementById('btnTabMenu').classList.add('active');
+      document.getElementById('btnTabQr').classList.remove('active');
+    };
+    document.getElementById('btnTabQr').onclick = () => {
+      document.getElementById('viewMenu').classList.add('hidden');
+      document.getElementById('viewQr').classList.remove('hidden');
+      document.getElementById('btnTabQr').classList.add('active');
+      document.getElementById('btnTabMenu').classList.remove('active');
+      renderQr();
+    };
 
     window.chg = (id, d) => {
       const next = (cart[id] || 0) + d;
@@ -342,7 +561,7 @@
         alert('Invio non riuscito: controlla la connessione o le regole di Firebase.');
       } finally {
         sendBtn.disabled = false;
-        sendBtn.textContent = 'Invia Ordine al Bar';
+        sendBtn.textContent = 'INVIA ORDINE BAR';
       }
     };
 
